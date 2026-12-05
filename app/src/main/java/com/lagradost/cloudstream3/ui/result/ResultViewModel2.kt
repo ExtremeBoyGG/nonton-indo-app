@@ -1713,14 +1713,18 @@ class ResultViewModel2 : ViewModel() {
             runAllAsync(
                 {
                     if (this !is AnimeLoadResponse) return@runAllAsync
+                    // Nonton Indo: find the tracker ids first, the episode details below need them
+                    run trackers@{
                     // already exist, no need to run getTracker
-                    if (this.getAniListId() != null && this.getKitsuId() != null && this.getMalId() != null) return@runAllAsync
+                    if (this.getAniListId() != null && this.getKitsuId() != null && this.getMalId() != null) return@trackers
 
                     val res = APIHolder.getTracker(
                         listOfNotNull(
                             this.engName,
                             this.name,
-                            this.japName
+                            this.japName,
+                            // Nonton Indo: "Show: Long Subtitle" is often listed as just "Show"
+                            this.name.substringBefore(":").trim().takeIf { it != this.name },
                         ).filter { it.length > 2 }
                             .distinct().map {
                                 // this actually would be nice if we improved a bit as 3rd season == season 3 == III ect
@@ -1746,7 +1750,7 @@ class ResultViewModel2 : ViewModel() {
                         }
                     ) {
                         // getTracker fucked up as it conflicts with current implementation
-                        return@runAllAsync
+                        return@trackers
                     }
 
                     // set all the new data, prioritise old correct data
@@ -1760,50 +1764,58 @@ class ResultViewModel2 : ViewModel() {
                     posterUrl = posterUrl ?: res?.image
                     backgroundPosterUrl = backgroundPosterUrl ?: res?.cover
                     logoUrl = logoUrl
+                    }
+                    nkApplyEpisodeDetails(this)?.let { updateEpisodes = it }
                 },
                 {
                     if (meta == null) return@runAllAsync
                     addTrailer(meta.trailers)
-                }, {
-                    if (this !is AnimeLoadResponse) return@runAllAsync
-                    val map =
-                        Kitsu.getEpisodesDetails(
-                            getMalId(),
-                            getAniListId(),
-                            isResponseRequired = false
-                        )
-                    if (map.isNullOrEmpty()) return@runAllAsync
-                    updateEpisodes = DubStatus.entries.map { dubStatus ->
-                        val current =
-                            this.episodes[dubStatus]?.mapIndexed { index, episode ->
-                                episode.apply {
-                                    this.episode = this.episode ?: (index + 1)
-                                }
-                            }?.sortedBy { it.episode ?: 0 }?.toMutableList()
-                        if (current.isNullOrEmpty()) return@map false
-                        val episodeNumbers = current.map { ep -> ep.episode!! }
-                        var updateCount = 0
-                        map.forEach { (episode, node) ->
-                            episodeNumbers.binarySearch(episode).let { index ->
-                                current.getOrNull(index)?.let { currentEp ->
-                                    current[index] = currentEp.apply {
-                                        updateCount++
-                                        this.description = this.description ?: node.description?.en
-                                        this.name = this.name ?: node.titles?.canonical
-                                        this.episode =
-                                            this.episode ?: node.num ?: episodeNumbers[index]
-                                        this.posterUrl =
-                                            this.posterUrl ?: node.thumbnail?.original?.url
-                                    }
-                                }
-                            }
-                        }
-                        this.episodes[dubStatus] = current
-                        updateCount > 0
-                    }.any { it }
-                })
+                }
+            )
         }
         return out to updateEpisodes
+    }
+
+    /**
+     * Nonton Indo: fills episode titles, synopses and thumbnails from Kitsu,
+     * then from ani.zip for whatever Kitsu does not have.
+     * Returns true when an episode changed, or null when there was nothing to add.
+     */
+    private suspend fun nkApplyEpisodeDetails(response: AnimeLoadResponse): Boolean? {
+        val malId = response.getMalId()
+        val aniListId = response.getAniListId()
+        val kitsu = Kitsu.getEpisodesDetails(malId, aniListId, isResponseRequired = false)
+        val aniZip =
+            if (kitsu.isNullOrEmpty() || kitsu.values.any { it.thumbnail?.original?.url == null })
+                NkAniZip.getEpisodes(malId, aniListId) else null
+        if (kitsu.isNullOrEmpty() && aniZip.isNullOrEmpty()) return null
+        val numbers = (kitsu?.keys.orEmpty() + aniZip?.keys.orEmpty()).toSortedSet()
+
+        return DubStatus.entries.map { dubStatus ->
+            val current =
+                response.episodes[dubStatus]?.mapIndexed { index, episode ->
+                    episode.apply {
+                        this.episode = this.episode ?: (index + 1)
+                    }
+                }?.sortedBy { it.episode ?: 0 }?.toMutableList()
+            if (current.isNullOrEmpty()) return@map false
+            val episodeNumbers = current.map { ep -> ep.episode!! }
+            var updateCount = 0
+            numbers.forEach { episode ->
+                val node = kitsu?.get(episode)
+                val extra = aniZip?.get(episode)
+                current.getOrNull(episodeNumbers.binarySearch(episode))?.let { currentEp ->
+                    updateCount++
+                    currentEp.description =
+                        currentEp.description ?: node?.description?.en ?: extra?.description
+                    currentEp.name = currentEp.name ?: node?.titles?.canonical ?: extra?.name
+                    currentEp.posterUrl =
+                        currentEp.posterUrl ?: node?.thumbnail?.original?.url ?: extra?.image
+                }
+            }
+            response.episodes[dubStatus] = current
+            updateCount > 0
+        }.any { it }
     }
 
     fun setMeta(meta: SyncAPI.SyncResult, syncs: Map<String, String>?) {

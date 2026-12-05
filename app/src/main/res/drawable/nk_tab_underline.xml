@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nonton Indo: selected text tab, accent line at the bottom -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:gravity="bottom" android:height="2dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/nk_accent" />
+            <corners android:radius="2dp" />
+        </shape>
+    </item>
+</layer-list>

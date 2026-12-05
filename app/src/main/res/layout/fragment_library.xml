@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-
+<!-- Nonton Indo: library with a page title, search, list chips on top and a poster grid -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/library_root"
-    android:background="?attr/primaryGrayBackground"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/nk_ink">
 
     <TextView
         android:id="@+id/empty_list_textview"
@@ -14,103 +14,148 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:layout_margin="30dp"
+        android:drawablePadding="14dp"
         android:gravity="center"
+        android:lineSpacingMultiplier="1.2"
+        android:textColor="@color/nk_text_2"
+        android:textSize="14sp"
         android:visibility="gone"
+        app:drawableTopCompat="@drawable/nk_ic_empty_library"
+        tools:text="Belum ada apa-apa di sini"
         tools:visibility="visible" />
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/search_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/primaryGrayBackground">
+        android:background="@color/nk_ink"
+        app:elevation="0dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
+            android:orientation="vertical"
+            android:paddingTop="12dp"
             app:layout_scrollFlags="scroll|enterAlways">
 
-            <ImageView
-                android:id="@+id/provider_selector"
-                android:layout_width="25dp"
-                android:layout_height="25dp"
-                android:layout_gravity="end|center_vertical"
-                android:layout_marginStart="10dp"
-                android:background="?selectableItemBackgroundBorderless"
-                android:contentDescription="@string/change_providers_img_des"
-                android:src="@drawable/ic_baseline_extension_24"
-                app:tint="?attr/textColor" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="20dp"
+                android:paddingEnd="12dp">
 
-            <ImageView
-                android:id="@+id/library_sort"
-                android:layout_width="45dp"
-                android:layout_height="45dp"
-                android:layout_gravity="end|center_vertical"
-                android:layout_marginStart="10dp"
-                android:background="?selectableItemBackgroundBorderless"
-                android:contentDescription="@string/change_providers_img_des"
-                android:padding="5dp"
-                android:src="@drawable/ic_baseline_sort_24"
-                android:visibility="gone"
-                app:tint="?attr/textColor"
-                tools:visibility="visible" />
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/plus_jakarta_extrabold"
+                    android:text="@string/library"
+                    android:textColor="@color/nk_text"
+                    android:textSize="26sp" />
+
+                <ImageView
+                    android:id="@+id/library_sort"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/nk_bg_chip"
+                    android:contentDescription="@string/sort"
+                    android:padding="10dp"
+                    android:src="@drawable/ic_baseline_sort_24"
+                    android:visibility="gone"
+                    app:tint="@color/nk_text"
+                    tools:visibility="visible" />
+
+                <ImageView
+                    android:id="@+id/provider_selector"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/nk_bg_chip"
+                    android:contentDescription="@string/change_providers_img_des"
+                    android:padding="10dp"
+                    android:src="@drawable/ic_baseline_extension_24"
+                    app:tint="@color/nk_text" />
+            </LinearLayout>
 
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="40dp"
-                android:layout_margin="10dp"
+                android:layout_height="46dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="14dp"
+                android:layout_marginEnd="16dp"
                 android:background="@drawable/search_background"
-                android:visibility="visible"
-                app:layout_scrollFlags="scroll|enterAlways">
+                android:visibility="visible">
 
                 <androidx.appcompat.widget.SearchView
                     android:id="@+id/main_search"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:layout_gravity="center_vertical"
-                    android:layout_marginEnd="25dp"
-
+                    android:layout_marginEnd="44dp"
                     android:iconifiedByDefault="false"
                     android:imeOptions="actionSearch"
-
                     android:inputType="text"
                     android:nextFocusLeft="@id/nav_rail_view"
-
                     android:nextFocusRight="@id/search_filter"
-                    android:paddingStart="-10dp"
+                    android:paddingStart="-6dp"
                     app:closeIcon="@drawable/ic_baseline_close_24"
                     app:iconifiedByDefault="false"
                     app:queryBackground="@color/transparent"
                     app:queryHint="@string/search_hint"
                     app:searchIcon="@drawable/search_icon"
-                    tools:ignore="RtlSymmetry">
-
-                </androidx.appcompat.widget.SearchView>
-
+                    tools:ignore="RtlSymmetry" />
 
                 <ImageView
                     android:id="@+id/list_selector"
-                    android:layout_width="45dp"
-                    android:layout_height="45dp"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
                     android:layout_gravity="end|center_vertical"
                     android:background="?selectableItemBackgroundBorderless"
                     android:contentDescription="@string/change_providers_img_des"
                     android:nextFocusLeft="@id/main_search"
                     android:nextFocusRight="@id/main_search"
-                    android:padding="10dp"
+                    android:padding="11dp"
                     android:src="@drawable/ic_baseline_filter_list_24"
-                    app:tint="?attr/textColor" />
-
+                    app:tint="@color/nk_text_2" />
             </FrameLayout>
         </LinearLayout>
 
+        <!-- Watching / Completed / ... as pill chips under the search -->
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/library_tab_layout"
+            style="@style/Theme.Widget.Tabs"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="4dp"
+            android:background="@color/nk_ink"
+            android:focusable="true"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            app:tabBackground="@android:color/transparent"
+            app:tabGravity="start"
+            app:tabIndicatorColor="@android:color/transparent"
+            app:tabIndicatorHeight="0dp"
+            app:tabMinWidth="0dp"
+            app:tabMode="scrollable"
+            app:tabPaddingBottom="0dp"
+            app:tabPaddingEnd="4dp"
+            app:tabPaddingStart="4dp"
+            app:tabPaddingTop="0dp"
+            app:tabRippleColor="@android:color/transparent"
+            app:tabSelectedTextColor="@color/nk_ink"
+            app:tabTextAppearance="@style/NkTabChipText"
+            app:tabTextColor="@color/nk_text_2" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:animateLayoutChanges="true"
-        android:background="?attr/primaryBlackBackground"
+        android:background="@color/nk_ink"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <androidx.viewpager2.widget.ViewPager2
@@ -118,14 +163,14 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingBottom="40dp"
+            android:paddingBottom="88dp"
             tools:listitem="@layout/library_viewpager_page" />
 
         <LinearLayout
             android:id="@+id/library_loading_overlay"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="?attr/primaryBlackBackground"
+            android:background="@color/nk_ink"
             android:visibility="gone"
             tools:visibility="visible">
 
@@ -148,25 +193,24 @@
                     android:gravity="center"
                     android:horizontalSpacing="10dp"
                     android:numColumns="3"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
                     android:paddingBottom="120dp"
                     android:verticalSpacing="10dp"
                     tools:listitem="@layout/loading_poster_dynamic" />
             </com.facebook.shimmer.ShimmerFrameLayout>
         </LinearLayout>
-
     </FrameLayout>
 
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_marginBottom="40dp">
+        android:layout_height="match_parent">
 
         <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
             android:id="@+id/library_random"
-            style="@style/ExtendedFloatingActionButton"
+            style="@style/NkGlassFab"
             android:layout_gravity="bottom|start"
             android:text="@string/home_random"
-            android:textColor="?attr/textColor"
             android:visibility="gone"
             app:icon="@drawable/ic_baseline_play_arrow_24"
             tools:ignore="ContentDescription"
@@ -181,32 +225,9 @@
 
         <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
             android:id="@+id/sort_fab"
-            style="@style/ExtendedFloatingActionButton"
+            style="@style/NkGlassFab"
             android:text="@string/sort"
-            android:textColor="?attr/textColor"
             app:icon="@drawable/ic_baseline_sort_24"
             tools:ignore="ContentDescription" />
     </FrameLayout>
-
-    <com.google.android.material.tabs.TabLayout
-        android:id="@+id/library_tab_layout"
-        style="@style/Theme.Widget.Tabs"
-        android:layout_width="match_parent"
-        android:layout_height="40dp"
-        android:layout_gravity="bottom"
-        android:background="?attr/primaryGrayBackground"
-        android:focusable="true"
-        android:paddingHorizontal="5dp"
-        app:layout_scrollFlags="noScroll"
-        app:tabGravity="center"
-        app:tabIndicator="@drawable/indicator_background"
-        app:tabIndicatorColor="?attr/white"
-        app:tabIndicatorGravity="center"
-        app:tabIndicatorHeight="30dp"
-        app:tabMode="scrollable"
-        app:tabRippleColor="?attr/textColor"
-        app:tabSelectedTextColor="?attr/primaryBlackBackground"
-        app:tabTextAppearance="@style/TabNoCaps"
-        app:tabTextColor="?attr/textColor" />
-
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

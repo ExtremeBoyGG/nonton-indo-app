@@ -83,6 +83,8 @@ import com.lagradost.cloudstream3.databinding.BottomResultviewPreviewBinding
 import com.lagradost.cloudstream3.mvvm.Resource
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.mvvm.safe
+import com.lagradost.cloudstream3.mvvm.safeAsync
+import com.lagradost.cloudstream3.utils.NontonKuDefaults
 import com.lagradost.cloudstream3.mvvm.observe
 import com.lagradost.cloudstream3.mvvm.observeNullable
 import com.lagradost.cloudstream3.network.initClient
@@ -505,6 +507,7 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             R.id.navigation_home,
             R.id.navigation_search,
             R.id.navigation_library,
+            R.id.navigation_history,
             R.id.navigation_downloads,
             R.id.navigation_settings,
             R.id.navigation_download_child,
@@ -597,8 +600,8 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                     R.id.navigation_settings_plugins,
                     R.id.navigation_test_providers
                 ) -> {
-                    navRailView.menu.findItem(R.id.navigation_settings).isChecked = true
-                    navView.menu.findItem(R.id.navigation_settings).isChecked = true
+                    navRailView.menu.findItem(R.id.navigation_settings)?.isChecked = true
+                    navView.menu.findItem(R.id.navigation_settings)?.isChecked = true
                 }
             }
         }
@@ -712,7 +715,22 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         builder.show().setDefaultFocus()
     }
 
+    /** Nonton Indo: the NSFW switch applies right away instead of after a restart */
+    private val nkNsfwListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
+            if (key == getString(R.string.enable_nsfw_on_providers_key)) {
+                val enabled = prefs.getBoolean(key, false)
+                MainAPI.settingsForProvider.enableAdult = enabled
+                // Install the Nonton Indo 18+ extensions right away
+                if (enabled) ioSafe {
+                    safeAsync { NontonKuDefaults.autoInstallRepoPlugins(this@MainActivity) }
+                }
+            }
+        }
+
     override fun onDestroy() {
+        PreferenceManager.getDefaultSharedPreferences(this)
+            .unregisterOnSharedPreferenceChangeListener(nkNsfwListener)
         filesToDelete.forEach { path ->
             val result = File(path).deleteRecursively()
             if (result) {
@@ -747,6 +765,18 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
     private fun NavDestination.matchDestination(@IdRes destId: Int): Boolean =
         hierarchy.any { it.id == destId }
 
+    /** Nonton Indo: scroll the home feed back to the top. Far down the endless feed a plain
+     *  smooth scroll would crawl through every row, so jump close to the top first. */
+    private fun scrollHomeToTop(): Boolean {
+        val recycler = binding?.root?.findViewById<RecyclerView?>(R.id.home_master_recycler)
+            ?: return false
+        val first = (recycler.layoutManager as? LinearLayoutManager)
+            ?.findFirstVisibleItemPosition() ?: 0
+        if (first > 6) recycler.scrollToPosition(6)
+        recycler.smoothScrollToPosition(0)
+        return true
+    }
+
     private var lastNavTime = 0L
     private fun onNavDestinationSelected(item: MenuItem, navController: NavController): Boolean {
         val currentTime = System.currentTimeMillis()
@@ -780,6 +810,7 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                     R.id.navigation_downloads,
                     R.id.navigation_home,
                     R.id.navigation_search,
+                    R.id.navigation_history,
                     R.id.navigation_library,
                     R.id.navigation_settings,
                 )) {
@@ -1196,6 +1227,7 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             settingsManager.getBoolean(getString(R.string.enable_nsfw_on_providers_key), false)
 
         MainAPI.settingsForProvider = settingsForProvider
+        settingsManager.registerOnSharedPreferenceChangeListener(nkNsfwListener)
 
         loadThemes(this)
         enableEdgeToEdgeCompat()
@@ -1359,6 +1391,9 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             }
         } else if (lastError == null) {
             ioSafe {
+                // Nonton Indo: preinstall the Nonton Indo extension repository on first launch
+                safeAsync { NontonKuDefaults.seedDefaultRepository() }
+
                 DataStoreHelper.currentHomePage?.let { homeApi ->
                     mainPluginsLoadedEvent.invoke(loadSinglePlugin(this@MainActivity, homeApi))
                 } ?: run {
@@ -1377,6 +1412,9 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                     } else {
                         ___DO_NOT_CALL_FROM_A_PLUGIN_loadAllOnlinePlugins(this@MainActivity)
                     }
+
+                    // Nonton Indo: install the Nonton Indo extensions without asking
+                    safeAsync { NontonKuDefaults.autoInstallRepoPlugins(this@MainActivity) }
 
                     //Automatically download not existing plugins, using mode specified.
                     /*val autoDownloadPlugin = AutoDownloadMode.getEnum(
@@ -1427,8 +1465,14 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                 when (status) {
                     is Resource.Success -> {
                         resultviewPreviewBookmark.isEnabled = true
-                        resultviewPreviewBookmark.setText(status.value.status.stringRes)
-                        resultviewPreviewBookmark.setIconResource(status.value.status.iconRes)
+                        // Nonton Indo: "None" reads as an error; offer adding to the list instead
+                        val nkNone = status.value.status == SyncWatchType.NONE
+                        resultviewPreviewBookmark.setText(
+                            if (nkNone) R.string.nk_my_list else status.value.status.stringRes
+                        )
+                        resultviewPreviewBookmark.setIconResource(
+                            if (nkNone) R.drawable.ic_baseline_add_24 else status.value.status.iconRes
+                        )
                     }
 
                     is Resource.Failure -> {
@@ -1451,8 +1495,10 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             if (!isLocalList || state == null) return
 
             bottomPreviewBinding?.resultviewPreviewBookmark?.apply {
-                setIconResource(state.iconRes)
-                setText(state.stringRes)
+                // Nonton Indo: "None" reads as an error; offer adding to the list instead
+                val nkNone = state == WatchType.NONE
+                setIconResource(if (nkNone) R.drawable.ic_baseline_add_24 else state.iconRes)
+                setText(if (nkNone) R.string.nk_my_list else state.stringRes)
             }
         }
 
@@ -1801,6 +1847,7 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             for (id in arrayOf(
                 R.id.navigation_home,
                 R.id.navigation_search,
+                R.id.navigation_history,
                 R.id.navigation_library,
                 R.id.navigation_downloads,
                 R.id.navigation_settings
@@ -1837,12 +1884,19 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             }
         }
 
+        // Nonton Indo: tapping Beranda again while already on it jumps back to the top
+        // (people scroll far down the endless feed)
+        binding?.navView?.setOnItemReselectedListener { item ->
+            if (item.itemId == R.id.navigation_home) scrollHomeToTop()
+        }
+        binding?.navRailView?.setOnItemReselectedListener { item ->
+            if (item.itemId == R.id.navigation_home) scrollHomeToTop()
+        }
+
         // Navigation button long click functionality to scroll to top
         for (view in listOf(binding?.navView, binding?.navRailView)) {
             view?.findViewById<View?>(R.id.navigation_home)?.setOnLongClickListener {
-                val recycler = binding?.root?.findViewById<RecyclerView?>(R.id.home_master_recycler)
-                recycler?.smoothScrollToPosition(0)
-                return@setOnLongClickListener recycler != null
+                return@setOnLongClickListener scrollHomeToTop()
             }
 
             view?.findViewById<View?>(R.id.navigation_library)?.setOnLongClickListener {

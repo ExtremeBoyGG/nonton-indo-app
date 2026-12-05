@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#3d50fa</color>
+    <color name="colorPrimary">#FF4D5E</color> <!-- Nonton Indo red; upstream 3d50fa -->
     <color name="colorPrimarySecond">@color/colorPrimary</color>
-    <color name="colorSearch">#303135</color> <!--#3444D1 @color/itemBackground-->
+    <color name="colorSearch">#25204A</color> <!--#3444D1 @color/itemBackground-->
     <color name="colorOngoing">#F53B66</color> <!--FF8181-->
-    <color name="colorPrimaryDark">#3700B3</color>
-    <color name="colorAccent">#3b65f5</color> <!-- 818fff-->
+    <color name="colorPrimaryDark">#D61F35</color>
+    <color name="colorAccent">#FF4D5E</color> <!-- 818fff-->
 
-    <color name="primaryGrayBackground">#2B2C30</color> <!--0f0f10 0E0E10 303135 2B2C30-->
-    <color name="primaryBlackBackground">#111111</color> <!--1C1C20 191a1f 19181E 202125 1C1C20-->
-    <color name="iconGrayBackground">#1C1C20</color> <!--141419 202125-->
-    <color name="boxItemBackground">#161616</color> <!-- 17171B 1B1B20-->
+    <color name="primaryGrayBackground">#1E1A3A</color> <!--0f0f10 0E0E10 303135 2B2C30-->
+    <color name="primaryBlackBackground">#0D0B1E</color> <!--1C1C20 191a1f 19181E 202125 1C1C20-->
+    <color name="iconGrayBackground">#17142E</color> <!--141419 202125-->
+    <color name="boxItemBackground">#14112A</color> <!-- 17171B 1B1B20-->
 
     <color name="textColor">#e9eaee</color> <!--FFF-->
-    <color name="grayTextColor">#9ba0a4</color> <!-- 5e5f62-->
+    <color name="grayTextColor">#A9A6C2</color> <!-- 5e5f62-->
     <color name="grayShimmer">#DCDCDC</color> <!-- 5e5f62-->
 
     <color name="searchColorTransparent">#1AFFFFFF</color> <!--DADADA-->
@@ -122,4 +122,22 @@
     <color name="colorTestFail">#ea596e</color>
     <color name="colorTestWarning">#FF9800</color>
     <color name="playIconBackground">#B3000000</color>
+
+    <!-- Nonton Indo design tokens -->
+    <color name="nk_ink">#0D0B1E</color>
+    <color name="nk_surface">#17142E</color>
+    <color name="nk_surface_2">#221E3D</color>
+    <color name="nk_line">#221E3D</color>
+    <color name="nk_text">#F4F2FF</color>
+    <color name="nk_text_2">#B8B4D0</color>
+    <color name="nk_text_3">#8E8AA8</color>
+    <color name="nk_meta">#D9D5EC</color>
+    <color name="nk_kicker">#FF97A1</color>
+    <color name="nk_accent">#FF4D5E</color>
+    <color name="nk_accent_pressed">#D61F35</color>
+    <color name="nk_glass">#21FFFFFF</color>
+    <color name="nk_glass_fab">#E61E1A3A</color>
+    <color name="nk_glass_stroke">#1AFFFFFF</color>
+    <color name="nk_badge_bg">#C70D0B1E</color>
+    <color name="nk_ambient_default">#2A2158</color>
 </resources>

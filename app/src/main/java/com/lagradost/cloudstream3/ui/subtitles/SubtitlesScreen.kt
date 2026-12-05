@@ -215,35 +215,8 @@ object SubtitlesScreen : SearchableSettings {
                     val fixedText =
                         SpannableString.valueOf(if (state.upperCase) text.uppercase() else text)
 
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(75.dp)
-                    ) {
-                        AsyncImage(
-                            contentDescription = stringResource(R.string.preview_background_img_des),
-                            model = R.drawable.subtitles_preview_background,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                        AndroidView(modifier = Modifier.fillMaxSize(), factory = { context ->
-                            SubtitleView(context).apply {
-                                setSubtitleViewStyle(this, state, false)
-                                this.setCues(
-                                    listOf(
-                                        Cue.Builder().setText(fixedText).applyStyle(state).build()
-                                    )
-                                )
-                            }
-                        }, update = { view ->
-                            setSubtitleViewStyle(view, state, false)
-                            view.setCues(
-                                listOf(
-                                    Cue.Builder().setText(fixedText).applyStyle(state).build()
-                                )
-                            )
-                        })
-                    }
+                    // Nonton Indo: scaled player-screen preview (16:9 / film)
+                    NkSubtitlePreview(state, fixedText)
                 }),
             Preference.PreferenceGroup(
                 title = stringResource(R.string.subs_font),

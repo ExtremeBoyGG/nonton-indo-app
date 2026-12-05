@@ -113,6 +113,9 @@ object SettingsUIScreen : SearchableSettings {
                         entries = stringArrayResource(R.array.themes_names_values).zip(
                             stringArrayResource(R.array.themes_names)
                         ).toMap().toPersistentMap().mutate { map ->
+                            // Nonton Indo: dark themes only (see CommonActivity.loadThemes)
+                            map.remove("Light")
+                            map.remove("System")
                             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) { // remove monet on android 11 and less
                                 map.remove("Monet")
                             }

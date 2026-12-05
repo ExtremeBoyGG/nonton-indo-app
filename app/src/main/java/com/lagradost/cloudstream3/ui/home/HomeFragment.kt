@@ -21,9 +21,20 @@ import androidx.core.net.toUri
 import androidx.core.view.doOnLayout
 import androidx.core.view.isGone
 import androidx.core.view.isInvisible
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
+import androidx.mediarouter.app.MediaRouteButton
+import com.google.android.gms.cast.framework.CastButtonFactory
+import com.google.android.gms.cast.framework.CastContext
+import com.lagradost.cloudstream3.utils.AppContextUtils.isCastApiAvailable
+import com.lagradost.cloudstream3.utils.ImageLoader.loadImage
 import androidx.fragment.app.activityViewModels
 import androidx.preference.PreferenceManager
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.lifecycle.map
+import androidx.lifecycle.LiveData
 import androidx.recyclerview.widget.RecyclerView
 import com.lagradost.cloudstream3.plugins.PluginManager
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.getActivity
@@ -84,6 +95,7 @@ import com.lagradost.cloudstream3.utils.TvChannelUtils
 import com.lagradost.cloudstream3.utils.UIHelper.dismissSafe
 import com.lagradost.cloudstream3.utils.UIHelper.fixSystemBarsPadding
 import com.lagradost.cloudstream3.utils.UIHelper.getSpanCount
+import com.lagradost.cloudstream3.utils.UIHelper.getStatusBarHeight
 import com.lagradost.cloudstream3.utils.UIHelper.navigate
 import com.lagradost.cloudstream3.utils.UIHelper.popupMenuNoIconsAndNoStringRes
 import com.lagradost.cloudstream3.utils.UIHelper.toPx
@@ -139,6 +151,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             deleteCallback: (() -> Unit)? = null,
             expandCallback: (suspend (String) -> HomeViewModel.ExpandableHomepageList?)? = null,
             dismissCallback: (() -> Unit),
+            /** Nonton Indo: shown in the page header as "source · N judul" */
+            sourceName: String? = null,
         ): BottomSheetDialog {
             val context = this
             val bottomSheetDialogBuilder = BottomSheetDialog(context)
@@ -213,6 +227,30 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                 bottomSheetDialogBuilder.dismissSafe(this)
             }
 
+
+            // Nonton Indo: full-screen "Semua" page on phones (search, sort, grid/list)
+            if (isLayout(PHONE)) {
+                val pageListener = NkRailPage.setup(
+                    activity = this,
+                    dialog = bottomSheetDialogBuilder,
+                    binding = binding,
+                    expand = expand,
+                    sourceName = sourceName,
+                    expandCallback = expandCallback,
+                ) { callback ->
+                    handleSearchClickCallback(callback)
+                    if (callback.action == SEARCH_ACTION_LOAD || callback.action == SEARCH_ACTION_PLAY_FILE) {
+                        bottomSheetDialogBuilder.ownHide() // resumed later, like the grid below
+                    }
+                }
+                configEvent += pageListener
+                bottomSheetDialogBuilder.setOnDismissListener {
+                    dismissCallback.invoke()
+                    configEvent -= pageListener
+                }
+                bottomSheetDialogBuilder.show()
+                return bottomSheetDialogBuilder
+            }
 
             // Span settings
             binding.homeExpandedRecycler.spanCount = context.getSpanCount(item.isHorizontalImages)
@@ -447,6 +485,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                         val isPinned =
                             pinnedphashset.contains(providerApi.name)
                         pinIcon.visibility = if (isPinned) View.VISIBLE else View.GONE
+                        // Nonton Indo: mark the active source per row, recycled rows kept stale checks
+                        val isCurrent = providerApi.name == currentApiName
+                        view.isActivated = isCurrent
+                        titleText?.isActivated = isCurrent
 
                         val pluginInstance = providerApi.sourcePlugin?.let { PluginManager.plugins[it] } as? Plugin
                         val isDownloadedPluginWithSettings = pluginInstance?.openSettings != null && !isLayout(TV)
@@ -467,7 +509,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                     }
                 }
                 listView?.adapter = arrayAdapter
-                listView?.choiceMode = AbsListView.CHOICE_MODE_SINGLE
+                listView?.choiceMode = AbsListView.CHOICE_MODE_NONE
 
                 listView?.setOnItemClickListener { _, _, i, _ ->
                     if (currentValidApis.isNotEmpty()) {
@@ -518,10 +560,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                         val displayName = getDisplayName(it.name)
                         if (isMultiLang) "${getFlagFromIso(it.lang)?.plus(" ") ?: ""}$displayName" else displayName
                     }
-                    val index = currentValidApis.map { it.name }.indexOf(currentApiName)
-                    listView?.setItemChecked(index, true)
                     arrayAdapter.addAll(names)
                     arrayAdapter.notifyDataSetChanged()
+                    val index = currentValidApis.map { it.name }.indexOf(currentApiName)
+                    if (index >= 0) listView?.setSelection(index)
                 }
                 // pin provider on hold
                 listView?.setOnItemLongClickListener { _, _, i, _ ->
@@ -659,6 +701,22 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         }
     }
 
+    /** Nonton Indo: cast button in the home top bar (hidden when Cast is not available) */
+    private fun setupCastButton(button: MediaRouteButton) {
+        val act = activity ?: return
+        if (!act.isCastApiAvailable()) return
+        try {
+            CastButtonFactory.setUpMediaRouteButton(act, button)
+            CastContext.getSharedInstance(act.applicationContext) {
+                it.run()
+            }.addOnCompleteListener {
+                button.isVisible = it.isSuccessful
+            }
+        } catch (e: Exception) {
+            logError(e)
+        }
+    }
+
     override fun fixLayout(view: View) {
         fixSystemBarsPadding(
             view,
@@ -669,7 +727,28 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
 
         // Fix grid
         configEvent.invoke()
+
+        // Nonton Indo: the feed modules are cut by column count, so cut them again after a
+        // rotation or a window resize (split screen, foldables)
+        if (isLayout(PHONE) && nkFeedColumns != 0 &&
+            NkEndlessFeed.columnsFor(view.context) != nkFeedColumns
+        ) {
+            (homeViewModel.page.value as? Resource.Success)?.value?.let { d ->
+                (binding?.homeMasterRecycler?.adapter as? ParentItemAdapter)
+                    ?.submitList(nkHomeLists(view.context, d.values))
+            }
+        }
     }
+
+    /**
+     * Nonton Indo: the observe helpers keep one observer per LiveData and lifecycle owner, and the
+     * home header (same owner) observes these LiveData too, so whichever came last removed the
+     * other - the source FAB kept the old source name. A mapped copy is a LiveData of its own.
+     */
+    private fun <T> LiveData<T>.nkCopy(): LiveData<T> = map { it }
+
+    /** Columns the feed was last cut for */
+    private var nkFeedColumns = 0
 
     @SuppressLint("SetTextI18n")
     override fun onBindingCreated(binding: FragmentHomeBinding) {
@@ -698,7 +777,77 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             homeMasterRecycler.setRecycledViewPool(ParentItemAdapter.sharedPool)
             homeMasterRecycler.adapter = homeMasterAdapter
 
-            homeApiFab.isVisible = isLayout(PHONE)
+            if (isLayout(PHONE)) {
+                // Nonton Indo: grid / list switch in the header of the endless feed
+                homeMasterAdapter.feedModeCallback = { list ->
+                    val ctx = homeMasterRecycler.context
+                    NkEndlessFeed.setListMode(ctx, list)
+                    (homeViewModel.page.value as? Resource.Success)?.value?.let { d ->
+                        homeMasterAdapter.submitList(nkHomeLists(ctx, d.values))
+                    }
+                }
+                // The feed shows Daftarku bookmarks and watch progress
+                observe(homeViewModel.bookmarks.nkCopy()) { homeMasterAdapter.refreshFeedStates() }
+                observe(homeViewModel.resumeWatching.nkCopy()) { homeMasterAdapter.refreshFeedStates() }
+            }
+
+            // Nonton Indo: glass source switcher, shown once the source chips scroll away
+            homeApiFab.isVisible = false
+            fun updateSourceFab(recyclerView: RecyclerView) {
+                if (!isLayout(PHONE)) return
+                val firstVisible = (recyclerView.layoutManager as? LinearLayoutManager)
+                    ?.findFirstVisibleItemPosition() ?: 0
+                val chipsGone = firstVisible > 0 || recyclerView.computeVerticalScrollOffset() >
+                        (420 * recyclerView.resources.displayMetrics.density)
+                if (chipsGone != homeApiFab.isVisible) homeApiFab.isVisible = chipsGone
+            }
+
+            // Nonton Indo: the status bar height for the scrim and the sticky bar. The fragment
+            // root consumes the window insets (fixSystemBarsPadding), so listeners on these
+            // views never get them: read the root insets instead.
+            fun statusBarTop(v: View): Int =
+                ViewCompat.getRootWindowInsets(v)
+                    ?.getInsets(WindowInsetsCompat.Type.statusBars())?.top
+                    ?.takeIf { it > 0 } ?: v.context.getStatusBarHeight()
+
+            fun fitStatusBar() {
+                val top = statusBarTop(homeNkStickyBar)
+                if (homeNkStickyBar.paddingTop != top) homeNkStickyBar.updatePadding(top = top)
+                if (homeNkStatusScrim.layoutParams.height != top) {
+                    homeNkStatusScrim.layoutParams =
+                        homeNkStatusScrim.layoutParams.apply { height = top }
+                }
+            }
+            if (isLayout(PHONE)) homeNkStickyBar.post { fitStatusBar() }
+            homeNkStickySearch.setOnClickListener {
+                // Opens the search page, like the search button in the header
+                homeViewModel.queryTextSubmit("")
+            }
+            homeNkStickyProfile.setOnClickListener { NkNav.openSettings(activity) }
+            homeNkStickyProfile.setOnLongClickListener {
+                activity?.showAccountSelectLinear()
+                true
+            }
+            if (isLayout(PHONE)) setupCastButton(homeNkStickyCast)
+            fun updateStickyBar(recyclerView: RecyclerView) {
+                if (!isLayout(PHONE)) return
+                fitStatusBar()
+                val density = recyclerView.resources.displayMetrics.density
+                val alpha = ((recyclerView.computeVerticalScrollOffset() - 24 * density) /
+                        (96 * density)).coerceIn(0f, 1f)
+                homeNkStickyBar.alpha = alpha
+                val show = alpha > 0.02f
+                if (show != homeNkStickyBar.isVisible) homeNkStickyBar.isVisible = show
+            }
+            homeMasterRecycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                    val fade = 220 * recyclerView.resources.displayMetrics.density
+                    homeNkStatusScrim.alpha =
+                        (recyclerView.computeVerticalScrollOffset() / fade).coerceIn(0f, 1f)
+                    updateSourceFab(recyclerView)
+                    updateStickyBar(recyclerView)
+                }
+            })
 
             homePreviewReloadProvider.setOnClickListener {
                 homeViewModel.loadAndCancel(
@@ -751,11 +900,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                     if (isLayout(PHONE)) {
                         // Fab is only relevant to Phone
                         if (dy > 0) { //check for scroll down
-                            homeApiFab.shrink() // hide
                             homeRandom.shrink()
                         } else if (dy < -5) {
                             if (isLayout(PHONE)) {
-                                homeApiFab.extend() // show
                                 homeRandom.extend()
                             }
                         }
@@ -819,7 +966,11 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             binding.homeRandomButtonTv.visibility = View.GONE
         }
 
-        observe(homeViewModel.apiName) { apiName ->
+        observe(homeViewModel.currentAccount.nkCopy()) { account ->
+            binding.homeNkStickyProfilePic.loadImage(account?.image)
+        }
+
+        observe(homeViewModel.apiName.nkCopy()) { apiName ->
             currentApiName = apiName
             val displayApiName = context?.getDisplayName(apiName) ?: apiName
             binding.apply {
@@ -841,11 +992,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                 when (data) {
                     is Resource.Success -> {
                         val d = data.value
-                        (homeMasterRecycler.adapter as? ParentItemAdapter)?.submitList(d.values.map {
-                            it.copy(
-                                list = it.list.copy(list = it.list.list.toMutableList())
-                            )
-                        })
+                        (homeMasterRecycler.adapter as? ParentItemAdapter)?.submitList(
+                            nkHomeLists(homeMasterRecycler.context, d.values)
+                        )
 
                         saveHomepageToTV(d)
 
@@ -952,7 +1101,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             }, dismissCallback = {
                 homeViewModel.popup(null)
                 bottomSheetDialog = null
-            }, deleteCallback = delete)
+            }, deleteCallback = delete, sourceName = homeViewModel.apiName.value)
         }
 
         homeViewModel.reloadStored()
@@ -978,6 +1127,33 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         }*/
     }
 
+    /**
+     * Nonton Indo: on phones one section becomes the endless feed at the bottom of home
+     * (see [NkEndlessFeed]); without one, "Sudah sampai bawah" follows the last rail.
+     */
+    private fun nkHomeLists(
+        context: Context,
+        values: Collection<HomeViewModel.ExpandableHomepageList>,
+    ): List<HomeViewModel.ExpandableHomepageList> {
+        val lists = values.map {
+            it.copy(list = it.list.copy(list = it.list.list.toMutableList()))
+        }
+        if (!isLayout(PHONE)) return lists
+        // A source that gave nothing (or no source at all) gets a card instead of a blank page
+        if (lists.none { it.list.list.isNotEmpty() }) return listOf(NkEndlessFeed.emptyRow())
+        val endless = NkEndlessFeed.pick(lists)
+            ?: return lists + NkEndlessFeed.endRow()
+        val apiName = homeViewModel.apiName.value
+        nkFeedColumns = NkEndlessFeed.columnsFor(context)
+        return NkEndlessFeed.flatten(
+            lists,
+            endless,
+            columns = nkFeedColumns,
+            listMode = NkEndlessFeed.isListMode(context),
+            source = apiName?.let { context.getDisplayName(it) ?: it },
+        )
+    }
+
     private fun updateTvRailFocus() {
         if (!isLayout(TV or EMULATOR)) return
         // home_api_holder is glued to the header row's top by the mirror logic in
@@ -994,6 +1170,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             R.id.navigation_downloads,
             R.id.navigation_home,
             R.id.navigation_search,
+            R.id.navigation_history,
             R.id.navigation_library,
             R.id.navigation_settings,
         )) {

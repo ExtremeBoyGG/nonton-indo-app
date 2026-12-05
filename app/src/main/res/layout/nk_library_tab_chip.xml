@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nonton Indo: one library list chip. Pill and label are one view, so the text is always centered.
+     android:id/text1 lets TabLayout set the tab title and selected state on it. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/text1"
+    android:layout_width="wrap_content"
+    android:layout_height="36dp"
+    android:background="@drawable/nk_library_chip_bg"
+    android:duplicateParentState="false"
+    android:ellipsize="end"
+    android:fontFamily="@font/plus_jakarta_sans"
+    android:gravity="center"
+    android:includeFontPadding="false"
+    android:maxLines="1"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:textColor="@color/nk_library_chip_text"
+    android:textSize="13sp"
+    android:textStyle="bold" />

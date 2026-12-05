@@ -3,7 +3,7 @@ package com.lagradost.cloudstream4.theme
 import androidx.compose.ui.graphics.Color
 
 enum class CloudStreamPrimaryColor(val color: Color) {
-    NORMAL(Color(0xFF3D50FA)),
+    NORMAL(Color(0xFFFF4D5E)),
     BLUE(Color(0xFF5664B7)),
     PURPLE(Color(0xFF6200EA)),
     GREEN(Color(0xFF00BFA5)),
@@ -23,24 +23,25 @@ enum class CloudStreamPrimaryColor(val color: Color) {
     DANDELION_YELLOW(Color(0xFFF5BB00)),
     COOL_BLUE(Color(0xFF408CAC)),
     LAVENDER(Color(0xFF6F55AF)),
-    DYNAMIC(Color(0xFF3D50FA)),
-    DYNAMIC_TWO(Color(0xFF3D50FA)),
+    DYNAMIC(Color(0xFFFF4D5E)),
+    DYNAMIC_TWO(Color(0xFFFF4D5E)),
 }
 
 
 internal object CloudStreamPalette {
     // Default dark (AppTheme / Black)
-    val Primary = Color(0xFF3D50FA)
+    val Primary = Color(0xFFFF4D5E)
     val PrimaryDark = Color(0xFF3700B3)
     val Ongoing = Color(0xFFF53B66)
 
-    val DarkPrimaryGrayBg = Color(0xFF2B2C30)
-    val DarkBlackBg = Color(0xFF111111)
-    val DarkIconGrayBg = Color(0xFF1C1C20)
-    val DarkBoxItemBg = Color(0xFF161616)
-    val DarkText = Color(0xFFE9EAEE)
-    val DarkGrayText = Color(0xFF9BA0A4)
-    val DarkIcon = Color(0xFF9BA0A6)
+    // Nonton Indo ink palette
+    val DarkPrimaryGrayBg = Color(0xFF221E3D)
+    val DarkBlackBg = Color(0xFF0D0B1E)
+    val DarkIconGrayBg = Color(0xFF17142E)
+    val DarkBoxItemBg = Color(0xFF17142E)
+    val DarkText = Color(0xFFF4F2FF)
+    val DarkGrayText = Color(0xFFB8B4D0)
+    val DarkIcon = Color(0xFFB8B4D0)
 
     // Amoled
     val AmoledBlack = Color(0xFF000000)

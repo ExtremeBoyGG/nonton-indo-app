@@ -54,6 +54,8 @@ data class GithubFile(
     val tagName: String,
     /** Unique node id */
     val nodeId: String,
+    /** Nonton Indo: download size in bytes, shown on the update screen */
+    val size: Long? = null,
 )
 
 @Immutable
@@ -291,7 +293,8 @@ class GithubViewModel(
         )
 
         // If on stable, only check that the display name matches
-        if (!prerelease && release.displayName == versionName) {
+        // Nonton Indo: our assets are named NontonIndo-X.Y.Z.apk, so also compare the vX.Y.Z tag
+        if (!prerelease && (release.displayName == versionName || release.tagName.removePrefix("v") == versionName)) {
             updateState {
                 copy(dialog = baseDialog.copy(state = GithubUpdateDialogState.NoUpdateFound))
             }

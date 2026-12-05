@@ -535,7 +535,17 @@ class HomeViewModel : ViewModel() {
             } else if (api == null) {
                 // API is not found aka not loaded or removed, post the loading
                 // progress if waiting for plugins, otherwise nothing
-                if (PluginManager.loadedOnlinePlugins || PluginManager.isSafeMode()) {
+                // Nonton Indo: first run has no saved home page yet, so open a real source instead
+                // of "None" (which shows the empty "this source is empty" page)
+                val firstRunPick = if (preferredApiName == null) {
+                    context?.filterProviderByPreferredMedia()?.let { valid ->
+                        valid.firstOrNull { it.name == "Idlix" } ?: valid.firstOrNull()
+                    }
+                } else null
+                if (firstRunPick != null) {
+                    DataStoreHelper.currentHomePage = firstRunPick.name
+                    loadAndCancel(firstRunPick)
+                } else if (PluginManager.loadedOnlinePlugins || PluginManager.isSafeMode()) {
                     loadAndCancel(noneApi)
                 } else {
                     _page.postValue(Resource.Loading())

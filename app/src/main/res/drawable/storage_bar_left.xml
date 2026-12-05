@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="?attr/white" />
+    <solid android:color="@color/nk_text_3" />
     <corners
         android:bottomLeftRadius="@dimen/storage_radius"
         android:topLeftRadius="@dimen/storage_radius" />

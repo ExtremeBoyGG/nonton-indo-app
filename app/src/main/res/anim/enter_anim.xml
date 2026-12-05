@@ -1,19 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<set xmlns:android="http://schemas.android.com/apk/res/android">
+<!-- Nonton Indo: smooth fade-through (decelerating, subtle scale) -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/fast_out_slow_in"
+    android:shareInterpolator="true">
     <scale
-            android:interpolator="@android:anim/linear_interpolator"
-            android:duration="@integer/config_navAnimTime"
-            android:fromXScale="0.9"
-            android:toXScale="1.0"
-            android:fromYScale="0.9"
-            android:toYScale="1.0"
-            android:pivotX="50%"
-            android:pivotY="50%"
-    >
-    </scale>
+        android:duration="@integer/config_navAnimTime"
+        android:fromXScale="0.95"
+        android:fromYScale="0.95"
+        android:pivotX="50%"
+        android:pivotY="50%"
+        android:toXScale="1.0"
+        android:toYScale="1.0" />
     <alpha
-            android:interpolator="@android:anim/linear_interpolator"
-            android:duration="@integer/config_navAnimTime"
-            android:fromAlpha="0.0"
-            android:toAlpha="1.0"/>
+        android:duration="@integer/config_navAnimTime"
+        android:fromAlpha="0.0"
+        android:toAlpha="1.0" />
 </set>

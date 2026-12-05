@@ -28,7 +28,7 @@
             android:id="@+id/nav_rail_view"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:background="?attr/primaryGrayBackground"
+            android:background="@color/nk_surface"
             android:descendantFocusability="afterDescendants"
             android:maxWidth="@dimen/nav_rail_view_width"
             android:minWidth="@dimen/nav_rail_view_width"
@@ -50,7 +50,7 @@
             app:labelVisibilityMode="unlabeled"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:menu="@menu/bottom_nav_menu"
+            app:menu="@menu/nav_rail_menu"
             app:menuGravity="center">
 
             <include layout="@layout/rail_footer" />

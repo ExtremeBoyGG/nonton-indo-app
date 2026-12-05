@@ -1,112 +1,182 @@
-# CloudStream
+<p align="center">
+  <img src=".github/assets/banner.png" alt="Nonton Indo: aplikasi nonton anime, film, dan drama dari situs streaming Indonesia" width="100%">
+</p>
 
-**⚠️ Warning: By default, this app doesn't provide any video sources; you have to install extensions to add functionality to the app.**
-<p align="left"><a href="https://github.com/recloudstream/cloudstream/releases/download/pre-release/app-prerelease-release.apk"><img src=".github/images/download-cloudstream-pre.png" alt="Download Cloudstream Pre-Release" width=430/></a></p>
+<p align="center">
+  <a href="../../releases/latest"><img src="https://img.shields.io/badge/Download-APK-FF4D5E?style=for-the-badge&logo=android&logoColor=white" alt="Download APK"></a>
+  <img src="https://img.shields.io/badge/Android-6.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 6.0+">
+  <img src="https://img.shields.io/badge/Lisensi-GPL--3.0-6C63FF?style=for-the-badge" alt="Lisensi GPL-3.0">
+</p>
 
-[![Discord](https://invidget.switchblade.xyz/5Hus6fM)](https://discord.gg/5Hus6fM)
+<p align="center">
+  <a href="#tampilan">Tampilan</a> ·
+  <a href="#fitur">Fitur</a> ·
+  <a href="#cara-pasang">Cara pasang</a> ·
+  <a href="#pindah-dari-cloudstream">Pindah dari CloudStream</a> ·
+  <a href="#pertanyaan-umum">Pertanyaan umum</a> ·
+  <a href="#untuk-developer">Untuk developer</a>
+</p>
 
+---
 
-## Table of Contents: 
-+ [About Us:](#about_us)
-+ [Installation Steps:](#install_rules)
-+ [Contributing:](#contributing)
-+ [Issues:](#issues)
-  + [Bugs Reports:](#bug_report)
-  + [Enhancement:](#enhancment)
-+ [Extension Development:](#extensions)
-+ [Language Support:](#languages)
-+ [Further Sources](#contact_and_sources)
+## Apa itu Nonton Indo?
 
+<img src=".github/assets/logo.svg" alt="Logo Nonton Indo" width="96" align="right">
 
-<a id="about_us"></a>
+**Nonton Indo** adalah aplikasi Android untuk menonton anime, donghua, film, series, dan drama dari situs streaming Indonesia, semuanya dalam satu tempat.
 
-## About us: 
+Aplikasi ini dibangun dari [CloudStream](https://github.com/recloudstream/cloudstream), lalu tampilannya dirombak total supaya lebih rapi, lebih cepat dipakai, dan berbahasa Indonesia. Begitu dibuka pertama kali, ekstensi dari repo [Nonton Indo](https://github.com/ExtremeBoyGG/nonton-indo) (Otakudesu, Kuramanime, Oploverz, Idlix, LK21, dan lainnya) langsung terpasang, jadi kamu bisa langsung nonton tanpa setting apa-apa.
 
-**CloudStream is a media center that prioritizes and emphasizes complete freedom and flexibility for users and developers.** 
+> [!NOTE]
+> Nonton Indo **tidak menyimpan atau mengunggah video apa pun**. Semua konten diambil langsung dari situs pihak ketiga lewat ekstensi. Nonton Indo bukan aplikasi resmi CloudStream; laporkan masalah di [Issues](../../issues), bukan ke tim CloudStream.
 
-CloudStream is an extension-based multimedia player with tracking support. There are extensions to view videos from: 
+---
 
-+ [Librevox (audio-books)](https://librivox.org/) 
-+ [Youtube](https://www.youtube.com/)
-+ [Twitch](https://www.twitch.tv/)
-+ [iptv-org (A collection of publicly available IPTV (Internet Protocol television) channels from all over the world.)](https://github.com/iptv-org/iptv) 
-+ [nginx](https://nginx.org/)
-+ And more... 
+## Tampilan
 
+<p align="center">
+  <img src="docs/screenshots/beranda.jpg" alt="Beranda" width="24%">
+  <img src="docs/screenshots/detail.jpg" alt="Halaman detail" width="24%">
+  <img src="docs/screenshots/episode.jpg" alt="Daftar episode" width="24%">
+  <img src="docs/screenshots/pencarian.jpg" alt="Pencarian" width="24%">
+  <br><sub>Beranda, halaman detail, daftar episode dengan progres tonton, dan pencarian ke semua sumber sekaligus</sub>
+</p>
 
-**Please don't create illegal extensions or use any that host any copyrighted media.** For more details about our stance on the DMCA and EUCD, you can read about it on our organization: [reCloudStream](https://github.com/recloudstream)
+<p align="center">
+  <img src="docs/screenshots/feed.jpg" alt="Feed tanpa batas" width="24%">
+  <img src="docs/screenshots/riwayat.jpg" alt="Riwayat tontonan" width="24%">
+  <img src="docs/screenshots/sumber.jpg" alt="Pilih sumber" width="24%">
+  <img src="docs/screenshots/pengaturan.jpg" alt="Pengaturan" width="24%">
+  <br><sub>Feed yang terus dimuat saat di-scroll, riwayat tontonan, pilihan sumber, dan pengaturan</sub>
+</p>
 
-#### Important Copyright Note: 
+<p align="center">
+  <img src="docs/screenshots/player.jpg" alt="Player video" width="90%">
+  <br><sub>Player: subtitle, kualitas, lompat 10 detik, kunci layar, dan ganti server</sub>
+</p>
 
-Our documentation is unmaintained and open to contributions; therefore, apps and sources, extensions in recommended sources, and recommended apps are not officially moderated or endorsed by CloudStream; if you or another copyright owner identify an extension that breaches your copyright, please let us know. 
+<p align="center">
+  <img src="docs/screenshots/tablet.jpg" alt="Tampilan tablet landscape" width="90%">
+  <br><sub>Di tablet dan layar lebar, menu pindah ke samping. Tampilan juga menyesuaikan HP kecil, landscape, dan Android TV</sub>
+</p>
 
+---
 
-#### Features:
-+ **AdFree**, No ads whatsoever
-+ No tracking/analytics
-+ Bookmarks
-+ Phone and TV support
-+ Chromecast
-+ Extension system for personal customization
+## Fitur
 
+### Nonton
 
-<a id="install_rules"></a>
+- **Satu aplikasi, banyak situs.** Anime, donghua, film, series, dan drama dari sekitar 20 situs Indonesia lewat ekstensi Nonton Indo.
+- **Langsung siap pakai.** Repo dan ekstensi Nonton Indo otomatis terpasang di pembukaan pertama.
+- **Pilih server dan kualitas.** Kalau satu server lambat atau mati, tinggal ganti ke server lain.
+- **Player lengkap.** Subtitle, kecepatan putar, lompat opening, gestur kecerahan dan volume, serta mode gambar-dalam-gambar.
+- **Download.** Simpan episode untuk ditonton offline.
 
-## Installation: 
+### Beranda yang rapi
 
-Our documentation provides the steps to install and configure CloudStream for your streaming needs.
+- **Sorotan** judul pilihan, dengan warna latar yang menyesuaikan poster.
+- **Lanjutkan nonton** dari menit terakhir, lengkap dengan garis progres.
+- **Daftarku** dengan label status: Ditonton, Rencana, Ditunda, Berhenti, Selesai.
+- **Feed tanpa batas** yang tidak membosankan: grid, kartu pilihan, daftar, dan kartu lebar bergantian. Bisa diganti ke mode daftar saja.
+- **Badge episode** ("Eps 12") dan rating langsung di poster.
+- **Balik ke atas sekali tap.** Sudah scroll jauh ke bawah? Tap tombol Beranda lagi, langsung kembali ke paling atas.
 
-[Getting Started With CloudStream:](https://recloudstream.github.io/csdocs/)
+### Riwayat dan data
 
-<a id="contributing"></a>
+- **Riwayat tontonan permanen.** Judul yang sudah tamat tetap ada di riwayat.
+- **Beberapa profil** dalam satu aplikasi, masing-masing dengan riwayat dan Daftarku sendiri.
+- **Cadangkan dan pulihkan** data ke file, untuk pindah HP.
+- **Sinkron ke AniList, MyAnimeList, dan Simkl** (opsional).
 
-## Contributing:
-We **happily** accept any contributions to our project. To find out where you can start contributing towards the project, please look [at our issues tab](/cloudstream/issues)
+### Lainnya
 
+- Tema gelap dengan aksen merah dan font Plus Jakarta Sans.
+- Menyesuaikan HP kecil, HP besar, tablet, landscape, dan **Android TV** (bisa pakai remote).
+- Konten 18+ **mati secara default**. Bisa dinyalakan di Pengaturan › Umum.
+- Bisa dipasang berdampingan dengan CloudStream resmi.
 
+---
 
-<a id="issues"></a> 
- 
-### Issues: 
-While we **actively** accept issues and pull requests, we do require you fill out an [template](https://github.com/recloudstream/cloudstream/issues/new/choose) for issues. These include the following:
+## Cara pasang
 
-<a id="bug_report"></a>
+1. Buka halaman [**Releases**](../../releases/latest), lalu download file `.apk` di bagian **Assets**. Cukup satu file untuk semua HP dan Android TV.
 
-- [Bug Report Template: ](https://github.com/recloudstream/cloudstream/issues/new?assignees=&labels=bug&projects=&template=application-bug.yml)
-  - For bug reports, we want as much info as possible, including your downloaded version of CloudeStream, device and updated version (if possible, current API),
-    expected behavior of the program, and the actual behavior that the program did, most importantly we require clear, reproducible steps of the bug. If your bug can't be       reproduced, it is unlikely we'll work on your issue.
-    
-<a id="enhancment"></a>
-  
-- [Feature Request Template: ](https://github.com/recloudstream/cloudstream/issues/new?assignees=&labels=enhancement&projects=&template=feature-request.yml)
-  - Before adding a feature request, please check to see if a feature request already has been requested.  
+2. Buka file APK yang sudah didownload. Kalau muncul peringatan, izinkan **"Instal aplikasi tidak dikenal"** untuk browser atau file manager yang kamu pakai.
+3. Buka **Nonton Indo**, tunggu sebentar sampai ekstensi selesai terpasang, lalu pilih sumber di beranda.
 
+> [!TIP]
+> Kalau beranda kosong, ketuk tombol sumber di beranda lalu pilih situs lain. Situs streaming kadang sedang down atau ganti alamat.
 
-### Extensions:
- 
-**Further details on creating extensions for CloudStream are found in our documentation.**
+**Syarat:** Android 6.0 atau lebih baru. Android TV juga didukung.
 
-[Guide: For Extension Developers](https://recloudstream.github.io/csdocs/devs/gettingstarted/) 
+---
 
-<a id="contact_and_sources"></a>
+## Pindah dari CloudStream
 
-## Further Sources: 
+Data dari aplikasi CloudStream bisa dibawa ke Nonton Indo lewat file cadangan:
 
-As well as providing clear install steps, our [website](https://dweb.link/ipns/cloudstream.on.fleek.co/) includes a wide variety of other tools, such as: 
-- [Troubleshooting](https://recloudstream.github.io/csdocs/troubleshooting/)
-- [Further CloudStream Repositories](https://recloudstream.github.io/csdocs/repositories/) 
-- Set-Up for other devices, such as:
-  - [Android TV](https://recloudstream.github.io/csdocs/other-devices/tv/)
-  - [Windows](https://recloudstream.github.io/csdocs/other-devices/windows/)
-  - [Linux](https://recloudstream.github.io/csdocs/other-devices/linux/)
-- And more...
+1. Di **CloudStream**: buka Settings › Updates and Backup › **Back up data** (atau di bahasa Indonesia: Update dan Cadangan › Cadangkan data).
+2. Di **Nonton Indo**: buka Pengaturan › Update dan Cadangan › **Pulihkan data dari cadangan**, lalu pilih file tadi.
 
-<a id="languages"> </a>  
+Yang ikut pindah: riwayat dan posisi tonton, Daftarku, profil, daftar repo ekstensi, dan setelan.
+Yang tidak ikut: ekstensinya sendiri (pasang ulang dari repo), login AniList/MAL/Simkl, dan file download.
 
-### Supported languages:
+---
 
-Even if you can't contribute to the code or documentation, we always look for those who can contribute to translation and language support. Your contribution is exceptionally appreciated; you can check our translation from the figure below. 
+## Pertanyaan umum
 
-<a href="https://hosted.weblate.org/engage/cloudstream/">
-  <img src="https://hosted.weblate.org/widgets/cloudstream/-/app/multi-auto.svg" alt="Translation status" />
-</a>
+<details>
+<summary><b>Apakah Nonton Indo gratis?</b></summary>
+
+Ya, gratis dan open source. Tidak ada langganan.
+</details>
+
+<details>
+<summary><b>Kenapa ada judul yang tidak bisa diputar?</b></summary>
+
+Situs streaming sering ganti alamat atau sedang down. Coba server lain di halaman episode, atau ganti sumber. Kalau tetap tidak bisa, laporkan di [Issues repo ekstensi](https://github.com/ExtremeBoyGG/nonton-indo/issues).
+</details>
+
+<details>
+<summary><b>Apakah aman? Kenapa harus mengizinkan "aplikasi tidak dikenal"?</b></summary>
+
+Izin itu wajib untuk semua aplikasi yang dipasang di luar Play Store. Kode Nonton Indo terbuka di repo ini, jadi siapa pun bisa memeriksanya. Download APK hanya dari halaman Releases repo ini.
+</details>
+
+<details>
+<summary><b>Apakah data saya disimpan di server?</b></summary>
+
+Tidak. Riwayat, Daftarku, dan setelan hanya tersimpan di HP kamu. Untuk pindah HP, pakai Cadangkan dan Pulihkan data.
+</details>
+
+<details>
+<summary><b>Apa bedanya dengan CloudStream?</b></summary>
+
+Mesin di dalamnya sama (ekstensi, player, download). Bedanya: tampilan dirombak total dan berbahasa Indonesia, ekstensi Nonton Indo langsung terpasang, riwayat tontonan permanen, feed beranda baru, dan nama paket sendiri (`com.extremeboy.nontonindo`) sehingga bisa dipasang berdampingan dengan CloudStream.
+</details>
+
+---
+
+## Untuk developer
+
+Butuh JDK 17 dan Android SDK.
+
+```sh
+# APK uji coba
+./gradlew assemblePrereleaseDebug
+```
+
+Hasilnya ada di `app/build/outputs/apk/prerelease/debug/`.
+
+Ekstensi dikelola di repo terpisah: [ExtremeBoyGG/nonton-indo](https://github.com/ExtremeBoyGG/nonton-indo).
+
+Mau ikut memperbaiki bug atau menambah fitur? Baca [panduan kontribusi](CONTRIBUTING.md) dulu.
+
+---
+
+## Lisensi dan kredit
+
+Nonton Indo dibangun dari [CloudStream](https://github.com/recloudstream/cloudstream) karya para kontributor recloudstream, dan dirilis dengan lisensi yang sama, **GNU General Public License v3.0**. Lihat [LICENSE](LICENSE).
+
+- README asli CloudStream disimpan di [UPSTREAM-README.md](UPSTREAM-README.md).
+- Font Plus Jakarta Sans: lihat [FONTS-NOTICE.md](FONTS-NOTICE.md).

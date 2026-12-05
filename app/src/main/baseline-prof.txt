@@ -1,0 +1,37 @@
+# NontonKu: hand-written baseline profile for faster cold start and smoother first scrolls.
+# AGP compiles it into release (non-debuggable) builds and androidx.profileinstaller hands it
+# to ART, which then compiles these classes ahead of time instead of interpreting them.
+# AndroidX, Coil, OkHttp and the other libraries ship their own profiles; these rules cover
+# the app's own startup path: launch, home, search, details, history and the shared helpers.
+
+# Launch
+HSPLcom/lagradost/cloudstream3/CloudStreamApp**;->**(**)**
+HSPLcom/lagradost/cloudstream3/MainActivity**;->**(**)**
+HSPLcom/lagradost/cloudstream3/ui/account/AccountSelectActivity2**;->**(**)**
+HSPLcom/lagradost/cloudstream3/ui/account/AccountViewModel2**;->**(**)**
+HSPLcom/lagradost/cloudstream3/plugins/**;->**(**)**
+HSPLcom/lagradost/cloudstream3/mvvm/**;->**(**)**
+
+# Shared UI plumbing
+HSPLcom/lagradost/cloudstream3/ui/Base**;->**(**)**
+HSPLcom/lagradost/cloudstream3/ui/ViewHolderState**;->**(**)**
+HSPLcom/lagradost/cloudstream3/ui/APIRepository**;->**(**)**
+HSPLcom/lagradost/cloudstream3/ui/settings/Globals**;->**(**)**
+HSPLcom/lagradost/cloudstream3/utils/**;->**(**)**
+HSPLcom/lagradost/cloudstream3/databinding/**;->**(**)**
+
+# Home (hero, rails, endless feed), search, details and history
+HSPLcom/lagradost/cloudstream3/ui/home/**;->**(**)**
+HSPLcom/lagradost/cloudstream3/ui/search/**;->**(**)**
+HSPLcom/lagradost/cloudstream3/ui/result/ResultFragment**;->**(**)**
+HSPLcom/lagradost/cloudstream3/ui/result/ResultViewModel2**;->**(**)**
+HSPLcom/lagradost/cloudstream3/ui/history/**;->**(**)**
+
+# Load these classes at startup too
+Lcom/lagradost/cloudstream3/CloudStreamApp**;
+Lcom/lagradost/cloudstream3/MainActivity**;
+Lcom/lagradost/cloudstream3/ui/home/**;
+Lcom/lagradost/cloudstream3/ui/Base**;
+Lcom/lagradost/cloudstream3/databinding/FragmentHome**;
+Lcom/lagradost/cloudstream3/databinding/Homepage**;
+Lcom/lagradost/cloudstream3/databinding/Nk**;

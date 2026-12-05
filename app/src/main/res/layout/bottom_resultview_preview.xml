@@ -19,12 +19,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:padding="12dp">
+            android:padding="16dp">
 
             <androidx.cardview.widget.CardView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="@dimen/rounded_image_radius">
+                app:cardBackgroundColor="@color/nk_surface"
+                app:cardCornerRadius="10dp"
+                app:cardElevation="0dp">
 
                 <ImageView
                     android:id="@+id/resultview_preview_poster"
@@ -51,9 +53,11 @@
                         android:layout_height="wrap_content"
                         android:layout_gravity="start|center_vertical"
                         android:layout_weight="1"
-                        android:textColor="?attr/textColor"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
+                        android:fontFamily="@font/plus_jakarta_extrabold"
+                        android:maxLines="2"
+                        android:ellipsize="end"
+                        android:textColor="@color/nk_text"
+                        android:textSize="17sp"
                         tools:text="The Perfect Run" />
 
                     <ImageView
@@ -68,7 +72,7 @@
                         android:elevation="10dp"
                         android:nextFocusDown="@id/resultview_preview_bookmark"
                         android:src="@drawable/baseline_notifications_none_24"
-                        app:tint="?attr/textColor" />
+                        app:tint="@color/nk_text" />
 
                     <ImageView
                         android:id="@+id/resultview_preview_favorite"
@@ -82,7 +86,7 @@
                         android:elevation="10dp"
                         android:nextFocusDown="@id/resultview_preview_bookmark"
                         android:src="@drawable/ic_baseline_favorite_border_24"
-                        app:tint="?attr/textColor" />
+                        app:tint="@color/nk_text" />
 
                 </LinearLayout>
 
@@ -135,7 +139,9 @@
                         android:layout_height="wrap_content"
 
                         android:ellipsize="end"
-                        android:textColor="?attr/textColor"
+                        android:lineSpacingMultiplier="1.15"
+                        android:textColor="@color/nk_text_2"
+                        android:textSize="13sp"
                         tools:text="Ryan Quicksave Romano is an eccentric adventurer with a strange power: he can create a save-point in time and redo his life whenever he dies. Arriving in New Rome, the glitzy capital of sin of a rebuilding Europe, he finds the city torn between mega-corporations, sponsored heroes, superpowered criminals, and true monsters. It's a time of chaos, where potions can grant the power to rule the world and dangers lurk everywhere. " />
 
                     <View
@@ -151,13 +157,20 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:padding="7dp">
+            android:paddingStart="16dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="16dp">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/resultview_preview_bookmark"
-                style="@style/BlackButton"
-                android:layout_width="50dp"
+                style="@style/NkSecondaryButton"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="10dp"
                 android:layout_weight="1"
+                android:maxLines="1"
+                android:ellipsize="end"
 
                 android:nextFocusRight="@id/resultview_preview_more_info"
 
@@ -169,14 +182,17 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/resultview_preview_more_info"
-                style="@style/WhiteButton"
-                android:layout_width="50dp"
+                style="@style/NkPrimaryButton"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
                 android:layout_weight="1"
+                android:maxLines="1"
+                android:ellipsize="end"
 
                 android:nextFocusLeft="@id/resultview_preview_bookmark"
 
                 android:nextFocusUp="@id/resultview_preview_favorite"
-                android:text="@string/home_more_info"
+                android:text="@string/nk_view_details"
                 app:icon="@drawable/ic_baseline_open_in_new_24"
 
                 tools:visibility="visible" />

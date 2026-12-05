@@ -135,6 +135,9 @@ class SettingsUI : BasePreferenceFragmentCompat() {
                     offset += 1
                 }
             }
+            // Nonton Indo: dark themes only (see CommonActivity.loadThemes)
+            removeIncompatible("Light")
+            removeIncompatible("System")
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) { // remove monet on android 11 and less
                 removeIncompatible("Monet")
             }

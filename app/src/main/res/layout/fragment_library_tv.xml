@@ -4,7 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/library_root"
-    android:background="?attr/primaryGrayBackground"
+    android:background="@color/nk_ink"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -22,7 +22,7 @@
         android:id="@+id/search_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/primaryGrayBackground">
+        android:background="@color/nk_ink">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -44,7 +44,7 @@
                 android:padding="2dp"
                 android:src="@drawable/ic_baseline_extension_24"
                 android:tag="@string/tv_no_focus_tag"
-                app:tint="?attr/textColor" />
+                app:tint="@color/nk_text" />
 
             <ImageView
                 android:id="@+id/library_sort"
@@ -59,7 +59,7 @@
                 android:nextFocusRight="@id/list_selector"
                 android:src="@drawable/ic_baseline_sort_24"
                 android:tag="@string/tv_no_focus_tag"
-                app:tint="?attr/textColor" />
+                app:tint="@color/nk_text" />
 
             <ImageView
                 android:id="@+id/list_selector"
@@ -75,7 +75,7 @@
                 android:padding="1dp"
                 android:src="@drawable/ic_baseline_filter_list_24"
                 android:tag="@string/tv_no_focus_tag"
-                app:tint="?attr/textColor" />
+                app:tint="@color/nk_text" />
 
             <FrameLayout
                 android:layout_width="0dp"
@@ -125,7 +125,7 @@
                 android:src="@drawable/ic_baseline_play_arrow_24"
                 android:tag="@string/tv_no_focus_tag"
                 android:visibility="gone"
-                app:tint="?attr/textColor" />
+                app:tint="@color/nk_text" />
         </LinearLayout>
 
         <com.google.android.material.tabs.TabLayout
@@ -134,26 +134,26 @@
             android:layout_width="match_parent"
             android:layout_height="40dp"
             android:layout_gravity="top"
-            android:background="?attr/primaryGrayBackground"
+            android:background="@color/nk_ink"
             android:focusable="true"
             android:nextFocusDown="@id/search_result_root"
             android:paddingHorizontal="5dp"
             app:tabGravity="center"
             app:tabIndicator="@drawable/indicator_background"
-            app:tabIndicatorColor="?attr/white"
+            app:tabIndicatorColor="@color/nk_text"
             app:tabIndicatorGravity="center"
             app:tabIndicatorHeight="30dp"
             app:tabMode="scrollable"
             app:tabRippleColor="?attr/textColor"
-            app:tabSelectedTextColor="?attr/primaryBlackBackground"
-            app:tabTextAppearance="@style/TabNoCaps"
-            app:tabTextColor="?attr/textColor" />
+            app:tabSelectedTextColor="@color/nk_ink"
+            app:tabTextAppearance="@style/NkTabChipText"
+            app:tabTextColor="@color/nk_text_2" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="?attr/primaryBlackBackground"
+        android:background="@color/nk_ink"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <androidx.viewpager2.widget.ViewPager2
@@ -170,7 +170,7 @@
             android:id="@+id/library_loading_overlay"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="?attr/primaryBlackBackground"
+            android:background="@color/nk_ink"
             android:focusable="false"
             android:tag="@string/tv_no_focus_tag"
             android:visibility="gone"

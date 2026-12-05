@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Nonton Indo: phone home header (hero banner, continue watching, bookmarks).
+     Keeps every view id that HomeParentItemAdapterPreview binds. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/home_header"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/primaryBlackBackground"
+    android:background="@color/nk_ambient_default"
     android:orientation="vertical">
 
     <View
@@ -16,175 +18,239 @@
     <FrameLayout
         android:id="@+id/home_preview_viewpager_text"
         android:layout_width="match_parent"
-        android:layout_height="500dp">
+        android:layout_height="540dp">
 
         <androidx.viewpager2.widget.ViewPager2
             android:id="@+id/home_preview_viewpager"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:orientation="horizontal">
-
-        </androidx.viewpager2.widget.ViewPager2>
+            android:orientation="horizontal" />
 
         <include layout="@layout/loading_hero_banner" />
 
-        <LinearLayout
-            android:id="@+id/home_padding"
+        <!-- Darkens the status bar area so the top bar stays readable -->
+        <View
             android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="0dp">
+            android:layout_height="150dp"
+            android:layout_gravity="top"
+            android:background="@drawable/nk_scrim_top" />
 
+        <!-- Fades the artwork into the ambient color (tinted in code) -->
+        <View
+            android:id="@+id/home_hero_scrim"
+            android:layout_width="match_parent"
+            android:layout_height="320dp"
+            android:visibility="gone"
+            android:layout_gravity="bottom"
+            android:background="@drawable/background_shadow" />
 
-            <androidx.appcompat.widget.SearchView
-                android:id="@+id/home_search"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_marginEnd="8dp"
-                android:layout_weight="1"
-                android:editTextColor="@color/white"
-                android:gravity="center_vertical"
-                android:iconifiedByDefault="true"
-                android:nextFocusRight="@id/home_head_profile_padding"
-                android:padding="0dp"
-                android:textColor="@color/white"
-                android:textColorHint="@color/white"
-                app:closeIcon="@drawable/ic_baseline_close_24"
-                app:iconifiedByDefault="true"
-                app:queryBackground="@color/transparent"
-                app:queryHint="@string/search_hint"
-                app:searchIcon="@drawable/search_icon"
-                tools:ignore="RtlSymmetry" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top"
+            android:orientation="vertical">
 
             <LinearLayout
-                android:id="@+id/home_head_profile_padding"
-                android:layout_width="50dp"
-                android:layout_height="50dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="@drawable/rounded_select_ripple"
-                android:gravity="center"
-                android:nextFocusLeft="@id/home_search"
-                android:orientation="horizontal">
+                android:id="@+id/home_padding"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="8dp">
 
-                <androidx.cardview.widget.CardView
-                    android:id="@+id/home_head_profile_card"
+                <ImageView
                     android:layout_width="30dp"
-                    android:layout_height="30dp"
-                    android:layout_gravity="center"
-                    android:background="@color/transparent"
-                    android:focusable="true"
-                    android:foreground="@drawable/outline_big_15_gray"
-                    app:cardCornerRadius="20dp">
+                    android:layout_height="24dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/nk_logo_mark" />
 
-                    <ImageView
-                        android:id="@+id/home_head_profile_pic"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:contentDescription="@string/account"
-                        android:scaleType="centerCrop"
-                        tools:src="@drawable/profile_bg_orange" />
-                </androidx.cardview.widget.CardView>
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/plus_jakarta_extrabold"
+                    android:letterSpacing="-0.02"
+                    android:includeFontPadding="false"
+                    android:text="@string/app_name"
+                    android:textColor="@color/nk_text"
+                    android:textSize="21sp" />
+
+                <!-- Kept for the binding; the visible search entry is home_nk_search_button -->
+                <androidx.appcompat.widget.SearchView
+                    android:id="@+id/home_search"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:visibility="gone"
+                    app:iconifiedByDefault="true" />
+
+                <ImageView
+                    android:id="@+id/home_nk_search_button"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/search"
+                    android:padding="10dp"
+                    android:src="@drawable/search_icon"
+                    app:tint="@color/white" />
+
+                <!-- Nonton Indo: cast, shown only when Google Cast is available -->
+                <androidx.mediarouter.app.MediaRouteButton
+                    android:id="@+id/home_nk_cast"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:mediaRouteTypes="user"
+                    android:visibility="gone"
+                    app:mediaRouteButtonTint="@color/white" />
+
+                <LinearLayout
+                    android:id="@+id/home_head_profile_padding"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="@drawable/rounded_select_ripple"
+                    android:gravity="center"
+                    android:nextFocusLeft="@id/home_nk_search_button"
+                    android:orientation="horizontal">
+
+                    <androidx.cardview.widget.CardView
+                        android:id="@+id/home_head_profile_card"
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_gravity="center"
+                        android:background="@color/transparent"
+                        android:focusable="true"
+                        android:foreground="@drawable/outline_big_15_gray"
+                        app:cardCornerRadius="14dp">
+
+                        <ImageView
+                            android:id="@+id/home_head_profile_pic"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="@string/account"
+                            android:scaleType="centerCrop"
+                            tools:src="@drawable/profile_bg_orange" />
+                    </androidx.cardview.widget.CardView>
+                </LinearLayout>
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/home_nk_source_chip"
+                android:visibility="gone"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="2dp"
+                android:background="@drawable/nk_bg_glass_pill"
+                android:drawablePadding="4dp"
+                android:gravity="center_vertical"
+                android:paddingStart="12dp"
+                android:paddingEnd="10dp"
+                android:textColor="@color/nk_text"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                app:drawableEndCompat="@drawable/nk_ic_chevron_down"
+                tools:text="Samehadaku" />
         </LinearLayout>
 
-        <!--
-                        <TextView
-                            android:visibility="gone"
-                            android:id="@+id/test_search"
-                            android:background="?android:attr/selectableItemBackgroundBorderless"
-                            android:layout_gravity="start"
-                            android:gravity="center"
-
-                            android:textSize="20dp"
-                            android:layout_margin="20dp"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/search"
-                            android:textColor="@color/white"
-                            app:drawableLeftCompat="@drawable/search_icon"
-                            app:tint="@color/white" />
-        -->
-
+        <!-- Actions for the selected banner item -->
         <LinearLayout
             android:id="@+id/home_preview_title_holder"
             android:layout_width="match_parent"
-            android:layout_height="100dp"
+            android:layout_height="wrap_content"
             android:layout_gravity="bottom"
-            android:gravity="center"
-            android:orientation="horizontal">
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="14dp">
 
-            <TextView
-                android:id="@+id/home_preview_bookmark"
-                android:layout_width="70dp"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:layout_marginStart="25dp"
-                android:layout_marginEnd="25dp"
-                android:background="?android:attr/selectableItemBackgroundBorderless"
-                android:gravity="center"
-                android:text="@string/none"
-                android:textColor="?attr/white"
-                app:drawableTint="?attr/white"
-                app:drawableTopCompat="@drawable/ic_baseline_add_24"
-                app:tint="?attr/white" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/home_preview_play"
-                style="@style/WhiteButton"
-                android:layout_width="wrap_content"
-                android:layout_gravity="center"
-                android:text="@string/home_play"
-                app:icon="@drawable/ic_baseline_play_arrow_24" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/home_preview_play"
+                    style="@style/NkPrimaryButton"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:text="@string/home_play"
+                    app:icon="@drawable/ic_baseline_play_arrow_24" />
 
-            <TextView
-                android:id="@+id/home_preview_info"
-                android:layout_width="70dp"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:layout_marginStart="25dp"
-                android:layout_marginEnd="25dp"
-                android:background="?android:attr/selectableItemBackgroundBorderless"
-                android:gravity="center"
-                android:text="@string/home_info"
-                android:textColor="?attr/white"
-                app:drawableTint="?attr/white"
-                app:drawableTopCompat="@drawable/ic_outline_info_24"
-                app:tint="?attr/white" />
+                <ImageView
+                    android:id="@+id/home_preview_bookmark"
+                    style="@style/NkGlassIconButton"
+                    android:layout_marginStart="8dp"
+                    android:contentDescription="@string/action_add_to_bookmarks"
+                    android:src="@drawable/ic_baseline_add_24" />
 
+                <ImageView
+                    android:id="@+id/home_preview_info"
+                    style="@style/NkGlassIconButton"
+                    android:layout_marginStart="8dp"
+                    android:contentDescription="@string/home_info"
+                    android:src="@drawable/ic_outline_info_24" />
+            </LinearLayout>
+
+            <com.lagradost.cloudstream3.ui.home.HeroIndicatorView
+                android:id="@+id/home_hero_indicator"
+                android:layout_width="match_parent"
+                android:layout_height="3dp"
+                android:layout_marginTop="18dp" />
         </LinearLayout>
-
     </FrameLayout>
+
+    <!-- Nonton Indo: every installed source as a chip, one tap to switch (filled in code) -->
+    <HorizontalScrollView
+        android:id="@+id/home_nk_source_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingStart="16dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="2dp"
+        android:scrollbars="none"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/home_nk_source_strip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
 
     <LinearLayout
         android:id="@+id/alternative_account_padding"
         android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:gravity="end"
+        android:layout_height="56dp"
+        android:gravity="end|center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="0dp">
+        android:paddingEnd="8dp">
 
         <LinearLayout
             android:id="@+id/alternate_home_head_profile_padding"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:clickable="true"
             android:focusable="true"
             android:foreground="@drawable/rounded_select_ripple"
             android:gravity="center"
-            android:nextFocusLeft="@id/home_search"
             android:orientation="horizontal">
 
             <androidx.cardview.widget.CardView
                 android:id="@+id/alternate_home_head_profile_card"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
                 android:layout_gravity="center"
                 android:background="@color/transparent"
                 android:focusable="true"
                 android:foreground="@drawable/outline_big_15_gray"
-                app:cardCornerRadius="20dp">
+                app:cardCornerRadius="14dp">
 
                 <ImageView
                     android:id="@+id/alternate_home_head_profile_pic"
@@ -197,7 +263,6 @@
         </LinearLayout>
     </LinearLayout>
 
-
     <LinearLayout
         android:id="@+id/home_watch_holder"
         android:layout_width="match_parent"
@@ -206,30 +271,36 @@
         android:visibility="gone"
         tools:visibility="visible">
 
-        <TextView
-            android:id="@+id/home_watch_parent_item_title"
-            style="@style/WatchHeaderText"
+        <!-- "Lanjutkan menonton" + "Riwayat >" (opens the History tab) -->
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="0dp"
-            android:background="?android:attr/selectableItemBackground"
-            android:contentDescription="@string/home_more_info"
-            android:padding="12dp"
-            android:text="@string/continue_watching"
-            app:drawableRightCompat="@drawable/ic_baseline_arrow_forward_24"
-            app:drawableTint="?attr/white" />
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:id="@+id/home_watch_parent_item_title"
+                style="@style/NkSectionHeader"
+                android:background="?android:attr/selectableItemBackground"
+                android:contentDescription="@string/home_more_info"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:paddingEnd="84dp"
+                android:text="@string/continue_watching" />
+
+            <TextView
+                style="@style/NkSectionLink"
+                android:text="@string/history" />
+        </FrameLayout>
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/home_watch_child_recyclerview"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:clipToPadding="false"
             android:descendantFocusability="afterDescendants"
             android:orientation="horizontal"
-            android:paddingHorizontal="5dp"
+            android:paddingHorizontal="12dp"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-            tools:listitem="@layout/home_result_grid" />
-
+            tools:listitem="@layout/home_result_grid_expanded" />
     </LinearLayout>
 
     <LinearLayout
@@ -242,26 +313,34 @@
 
         <FrameLayout
             android:id="@+id/home_bookmark_parent_item_title"
-
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="?android:attr/selectableItemBackground">
 
+            <!-- "Daftarku" + "Pustaka >" (opens the Library tab). Every bookmark status shows
+                 at once with a tag on the poster, so the status chips stay hidden. -->
+            <TextView
+                style="@style/NkSectionHeader"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:paddingEnd="84dp"
+                android:text="@string/nk_my_list" />
+
             <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="50dp"
+                android:layout_marginEnd="44dp"
+                android:visibility="gone"
                 android:fadingEdge="horizontal"
-
                 android:nextFocusLeft="@id/nav_rail_view"
                 android:nextFocusUp="@id/home_watch_child_recyclerview"
                 android:nextFocusForward="@id/home_bookmarked_child_recyclerview"
-                android:paddingStart="12dp"
-                android:paddingTop="5dp"
-                android:paddingEnd="12dp"
-
-                android:paddingBottom="5dp"
-                android:requiresFadingEdge="horizontal">
+                android:paddingStart="16dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="4dp"
+                android:requiresFadingEdge="horizontal"
+                android:scrollbars="none">
 
                 <com.google.android.material.chip.ChipGroup
                     android:layout_width="wrap_content"
@@ -273,7 +352,6 @@
                         style="@style/ChipFilled"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-
                         android:nextFocusLeft="@id/nav_rail_view"
                         android:nextFocusRight="@id/home_plan_to_watch_btt"
                         android:text="@string/type_watching" />
@@ -283,7 +361,6 @@
                         style="@style/ChipFilled"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-
                         android:nextFocusLeft="@id/home_type_watching_btt"
                         android:nextFocusRight="@id/home_type_on_hold_btt"
                         android:text="@string/type_plan_to_watch" />
@@ -293,7 +370,6 @@
                         style="@style/ChipFilled"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-
                         android:nextFocusLeft="@id/home_plan_to_watch_btt"
                         android:nextFocusRight="@id/home_type_dropped_btt"
                         android:text="@string/type_on_hold" />
@@ -303,7 +379,6 @@
                         style="@style/ChipFilled"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-
                         android:nextFocusLeft="@id/home_type_on_hold_btt"
                         android:nextFocusRight="@id/home_type_completed_btt"
                         android:text="@string/type_dropped" />
@@ -312,33 +387,26 @@
                         android:id="@+id/home_type_completed_btt"
                         style="@style/ChipFilled"
                         android:layout_width="wrap_content"
-
                         android:layout_height="wrap_content"
                         android:nextFocusLeft="@id/home_type_dropped_btt"
                         android:text="@string/type_completed" />
                 </com.google.android.material.chip.ChipGroup>
-
             </HorizontalScrollView>
 
-            <ImageView
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:layout_gravity="end"
-                android:layout_marginEnd="12dp"
-                android:contentDescription="@string/home_more_info"
-                android:src="@drawable/ic_baseline_arrow_forward_24"
-                app:drawableTint="?attr/white" />
+            <TextView
+                style="@style/NkSectionLink"
+                android:text="@string/library" />
         </FrameLayout>
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/home_bookmarked_child_recyclerview"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:clipToPadding="false"
             android:descendantFocusability="afterDescendants"
             android:orientation="horizontal"
-            android:paddingHorizontal="5dp"
+            android:paddingHorizontal="12dp"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-            tools:listitem="@layout/home_result_grid" />
+            tools:listitem="@layout/home_result_grid_expanded" />
     </LinearLayout>
 </LinearLayout>

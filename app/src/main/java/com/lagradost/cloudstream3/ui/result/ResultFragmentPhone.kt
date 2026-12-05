@@ -1,5 +1,9 @@
 package com.lagradost.cloudstream3.ui.result
 
+import com.lagradost.cloudstream3.ui.home.NkAmbient
+import androidx.core.content.ContextCompat
+import coil3.request.allowHardware
+import coil3.toBitmap
 import android.annotation.SuppressLint
 import android.app.Dialog
 import android.content.Intent
@@ -21,6 +25,12 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isGone
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
+import com.lagradost.cloudstream3.ui.NkActionSheet
+import com.lagradost.cloudstream3.utils.UIHelper.getStatusBarHeight
 import androidx.core.widget.NestedScrollView
 import androidx.core.widget.doOnTextChanged
 import androidx.lifecycle.ViewModelProvider
@@ -215,8 +225,36 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
         dismissCallback: () -> Unit
     ) {}
 
+    /**
+     * Nonton Indo: the backdrop is 420dp tall, which on short screens (landscape phones, split
+     * screen) pushes the title and the play button below the fold. Cap it to the screen.
+     */
+    private fun nkFitHero() {
+        val holder = resultBinding?.resultTopHolder ?: return
+        val res = holder.resources
+        val heightDp = minOf(420f, res.configuration.screenHeightDp * 0.72f).coerceAtLeast(240f)
+        val px = (heightDp * res.displayMetrics.density).toInt()
+        if (holder.layoutParams.height != px) holder.updateLayoutParams { height = px }
+    }
+
     override fun fixLayout(view: View) {
-        fixSystemBarsPadding(view)
+        nkFitHero()
+        // Nonton Indo: let the backdrop run under the status bar and push only the
+        // floating top bar down. The root listener consumes the insets, so the
+        // bar is padded from here as well.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            binding?.resultTopBar?.updatePadding(top = view.context.getStatusBarHeight())
+            return
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(view) { v, windowInsets ->
+            val insets = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            v.updatePadding(left = insets.left, right = insets.right, bottom = insets.bottom, top = 0)
+            binding?.resultTopBar?.updatePadding(top = insets.top)
+            WindowInsetsCompat.CONSUMED
+        }
+        ViewCompat.requestApplyInsets(view)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -330,6 +368,51 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
         loadTrailer()
     }
 
+    // Nonton Indo: "Play episode 1" for series that have no resume point yet
+    private var nkFirstEpisode: ResultEpisode? = null
+    private var nkHasResume = false
+    private var nkHasMovie = false
+
+    private fun updateNkPlayFirst() {
+        val button = resultBinding?.resultNkPlayFirst ?: return
+        val ep = nkFirstEpisode
+        button.isVisible = ep != null && !nkHasResume && !nkHasMovie
+        if (ep == null) return
+        val ctx = button.context
+        button.text = "${ctx.getString(R.string.nk_play)} · ${ctx.getString(R.string.episode)} ${ep.episode}"
+        button.setOnClickListener {
+            viewModel.handleAction(EpisodeClickEvent(ACTION_CLICK_DEFAULT, ep))
+        }
+    }
+
+    /** Nonton Indo: paints the backdrop scrim and the top of the page with [color]. */
+    private fun applyNkAmbient(color: Int) {
+        val binding = resultBinding ?: return
+        val context = binding.root.context
+        val ink = ContextCompat.getColor(context, R.color.nk_ink)
+        binding.resultNkScrim.background = android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(NkAmbient.withAlpha(color, 0), NkAmbient.withAlpha(color, 200), color)
+        )
+        binding.resultTopHolder.setBackgroundColor(color)
+        // Top bar and top scrim share one tone so the bar blends into the backdrop
+        val barColor = androidx.core.graphics.ColorUtils.blendARGB(color, ink, 0.55f)
+        binding.resultNkScrimTop.background = android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(barColor, NkAmbient.withAlpha(barColor, 0))
+        )
+        val fade = android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(color, color, ink)
+        )
+        val layers = android.graphics.drawable.LayerDrawable(
+            arrayOf(android.graphics.drawable.ColorDrawable(ink), fade)
+        )
+        layers.setLayerHeight(1, (900 * context.resources.displayMetrics.density).toInt())
+        layers.setLayerGravity(1, android.view.Gravity.TOP)
+        binding.resultNkContent.background = layers
+    }
+
     override fun onDestroyView() {
         PanelsChildGestureRegionObserver.Provider.get().let { obs ->
             resultBinding?.resultCastItems?.let {
@@ -435,6 +518,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
         updateUIEvent += ::updateUI
 
         resultBinding = binding.fragmentResult
+        nkFitHero()
         recommendationBinding = binding.resultRecommendations
         syncBinding = binding.resultSync
 
@@ -571,7 +655,15 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                 }
             }
 
+            val nkInk = ContextCompat.getColor(resultScroll.context, R.color.nk_ink)
+            val nkFade = 200 * resultScroll.resources.displayMetrics.density
             resultScroll.setOnScrollChangeListener(NestedScrollView.OnScrollChangeListener { _, _, scrollY, _, oldScrollY ->
+                // Nonton Indo: the transparent top bar turns solid as the backdrop scrolls away
+                binding.resultTopBar.setBackgroundColor(
+                    androidx.core.graphics.ColorUtils.setAlphaComponent(
+                        nkInk, ((scrollY / nkFade).coerceIn(0f, 1f) * 255).toInt()
+                    )
+                )
                 val dy = scrollY - oldScrollY
                 if (dy > 0) { //check for scroll down
                     binding.resultBookmarkFab.shrink()
@@ -660,6 +752,44 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                     )
                 }
             }
+            // Nonton Indo: secondary actions live in one sheet behind the "more" button
+            resultNkMore.setOnClickListener { v ->
+                val c = v.context
+                val favorite = viewModel.favoriteStatus.value == true
+                val subscribed = viewModel.subscribeStatus.value == true
+                val items = buildList {
+                    if (resultFavorite.isVisible) add(
+                        NkActionSheet.Item(
+                            if (favorite) R.drawable.ic_baseline_favorite_24 else R.drawable.ic_baseline_favorite_border_24,
+                            c.getString(if (favorite) R.string.action_remove_from_favorites else R.string.action_add_to_favorites)
+                        ) { resultFavorite.performClick() })
+                    if (resultSubscribe.isVisible) add(
+                        NkActionSheet.Item(
+                            if (subscribed) R.drawable.ic_baseline_notifications_active_24 else R.drawable.baseline_notifications_none_24,
+                            c.getString(if (subscribed) R.string.action_unsubscribe else R.string.subscribe_tooltip)
+                        ) { resultSubscribe.performClick() })
+                    if (resultRecommendationsBtt.isVisible) add(
+                        NkActionSheet.Item(R.drawable.baseline_list_alt_24, c.getString(R.string.recommendations_tooltip)) {
+                            resultRecommendationsBtt.performClick()
+                        })
+                    if (resultSearch.isVisible) add(
+                        NkActionSheet.Item(R.drawable.search_icon, c.getString(R.string.result_search_tooltip)) {
+                            resultSearch.performClick()
+                        })
+                    if (resultOpenInBrowser.isVisible) add(
+                        NkActionSheet.Item(R.drawable.ic_baseline_public_24, c.getString(R.string.result_open_in_browser)) {
+                            resultOpenInBrowser.performClick()
+                        })
+                }
+                val title = (viewModel.page.value as? Resource.Success)?.value?.title
+                NkActionSheet.show(c, title, items)
+            }
+            // keep the side panels clear of the floating top bar
+            resultTopBar.addOnLayoutChangeListener { bar, _, _, _, _, _, _, _, _ ->
+                if (endPanel.paddingTop != bar.height) endPanel.updatePadding(top = bar.height)
+                if (startPanel.paddingTop != bar.height) startPanel.updatePadding(top = bar.height)
+            }
+
             mediaRouteButton.apply {
                 val chromecastSupport = api?.hasChromecastSupport == true
                 alpha = if (chromecastSupport) 1f else 0.3f
@@ -726,6 +856,8 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
         }*/
 
         observeNullable(viewModel.resumeWatching) { resume ->
+            nkHasResume = resume != null
+            updateNkPlayFirst()
             resultBinding?.apply {
                 if (resume == null) {
                     resultResumeParent.isVisible = false
@@ -814,6 +946,8 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                 resultBatchDownloadButton.isVisible =
                     episodes is Resource.Success && episodes.value.isNotEmpty()
 
+                nkFirstEpisode = (episodes as? Resource.Success)?.value?.firstOrNull()
+                updateNkPlayFirst()
                 if (episodes is Resource.Success) {
                     (resultEpisodes.adapter as? EpisodeAdapter)?.submitList(episodes.value)
 
@@ -868,6 +1002,11 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
         }
 
         observeNullable(viewModel.movie) { data ->
+            nkHasMovie = data is Resource.Success
+            updateNkPlayFirst()
+            resultBinding?.resultNkTabMain?.setText(
+                if (nkHasMovie) R.string.nk_overview else R.string.episodes
+            )
             resultBinding?.apply {
                 resultPlayMovie.isVisible = data is Resource.Success
                 downloadButton.isVisible =
@@ -948,6 +1087,8 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                     resultCastText.setText(d.actorsText)
                     resultNextAiring.setText(d.nextAiringEpisode)
                     resultNextAiringTime.setText(d.nextAiringDate)
+                    // Nonton Indo: hide the countdown pill too when there is no next episode
+                    resultNextAiringHolder.isVisible = d.nextAiringEpisode != null
                     resultPoster.loadImage(d.posterImage, headers = d.posterHeaders) {
                         error {
                             getImageFromDrawable(
@@ -956,6 +1097,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                             )
                         }
                     }
+                    val ambientKey = d.posterBackgroundImage
                     resultPosterBackground.loadImage(
                         d.posterBackgroundImage,
                         headers = d.posterHeaders
@@ -966,7 +1108,20 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                                 R.drawable.default_cover
                             )
                         }
+                        // Nonton Indo: ambient color from the backdrop
+                        allowHardware(false)
+                        listener(onSuccess = { _, result ->
+                            if (ambientKey != null) {
+                                NkAmbient.extract(ambientKey, result.image.toBitmap()) { color ->
+                                    applyNkAmbient(color)
+                                }
+                            }
+                        })
                     }
+                    applyNkAmbient(
+                        NkAmbient.cached(ambientKey)
+                            ?: ContextCompat.getColor(root.context, R.color.nk_ambient_default)
+                    )
 
                     bindLogo(
                         url = d.logoUrl,
@@ -982,14 +1137,15 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                             isExpanded = !isExpanded
                             maxLines = if (isExpanded) {
                                 Integer.MAX_VALUE
-                            } else 10
+                            } else 3
                         }
                     }
 
-                    populateChips(resultTag, d.tags)
+                    populateChips(resultTag, d.tags, R.style.NkGenreChip, R.attr.grayTextColor)
 
                     resultComingSoon.isVisible = d.comingSoon
                     resultDataHolder.isGone = d.comingSoon
+                    resultNkPlayHolder.isGone = d.comingSoon
 
                     val prefs =
                         androidx.preference.PreferenceManager.getDefaultSharedPreferences(root.context)
@@ -1040,10 +1196,6 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                             }
                         }
                         setUrl(d.url)
-                        resultBookmarkFab.apply {
-                            isVisible = true
-                            extend()
-                        }
                     }
                 }
 
@@ -1052,7 +1204,8 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                     resultErrorText.text = storedData.url.plus("\n") + data.errorString
                 }
 
-                binding.resultBookmarkFab.isVisible = data is Resource.Success
+                binding.resultBookmarkFab.isVisible = false
+                resultNkBookmark.isVisible = data is Resource.Success
                 resultFinishLoading.isVisible = data is Resource.Success
 
                 resultLoading.isVisible = data is Resource.Loading
@@ -1265,8 +1418,21 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
         }
 
         observe(viewModel.watchStatus) { watchType ->
+            // Nonton Indo: bookmark button next to Play, filled + accent when in a list
+            resultBinding?.resultNkBookmark?.apply {
+                val inList = watchType != WatchType.NONE
+                setIconResource(
+                    if (inList) R.drawable.ic_baseline_bookmark_24 else R.drawable.ic_baseline_bookmark_border_24
+                )
+                iconTint = ColorStateList.valueOf(
+                    ContextCompat.getColor(context, if (inList) R.color.nk_accent else R.color.nk_text)
+                )
+                contentDescription =
+                    context.getString(if (inList) watchType.stringRes else R.string.nk_my_list)
+                setOnClickListener { binding.resultBookmarkFab.performClick() }
+            }
             binding.resultBookmarkFab.apply {
-                setText(watchType.stringRes)
+                setText(if (watchType == WatchType.NONE) R.string.nk_my_list else watchType.stringRes)
                 if (watchType == WatchType.NONE) {
                     context?.colorFromAttribute(R.attr.white)
                 } else {
@@ -1460,6 +1626,12 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
             }
         }
 
+        resultBinding?.apply {
+            resultNkTabs.isGone = isInvalid
+            resultNkTabSimilar.setOnClickListener {
+                binding?.resultRecommendationsBtt?.performClick()
+            }
+        }
         binding?.apply {
             resultRecommendationsBtt.isGone = isInvalid
             resultRecommendationsBtt.setOnClickListener {

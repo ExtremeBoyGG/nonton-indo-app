@@ -16,9 +16,13 @@ import com.lagradost.cloudstream3.ui.settings.Globals.TV
 import com.lagradost.cloudstream3.ui.settings.Globals.isLayout
 import com.lagradost.cloudstream3.utils.AppContextUtils.html
 import com.lagradost.cloudstream3.utils.ImageLoader.loadImage
+import coil3.request.allowHardware
+import coil3.toBitmap
 
 class HomeScrollAdapter(
-    val callback: ((View, Int, LoadResponse) -> Unit)
+    val callback: ((View, Int, LoadResponse) -> Unit),
+    /** Nonton Indo: called with the ambient color extracted from an item's artwork */
+    val colorCallback: ((LoadResponse, Int) -> Unit)? = null,
 ) : NoStateAdapter<LoadResponse>(diffCallback = BaseDiffCallback(itemSame = { a, b ->
     a.uniqueUrl == b.uniqueUrl && a.name == b.name
 })) {
@@ -53,16 +57,40 @@ class HomeScrollAdapter(
         position: Int,
     ) {
         val binding = holder.view
+        // Nonton Indo: a recycled page can keep the parallax padding from its old position
+        // (HomeScrollTransformer), which showed the hero shifted half off screen.
+        holder.itemView.setPadding(0, 0, 0, 0)
 
         val posterUrl = item.backgroundPosterUrl ?: item.posterUrl
 
         when (binding) {
             is HomeScrollViewBinding -> {
-                binding.homeScrollPreview.loadImage(posterUrl, item.posterHeaders)
+                val ambientKey = posterUrl
+                binding.homeScrollPreview.loadImage(posterUrl, item.posterHeaders) {
+                    // Nonton Indo: software bitmap so Palette can read the pixels
+                    allowHardware(false)
+                    listener(onSuccess = { _, result ->
+                        if (ambientKey != null) {
+                            val bitmap = result.image.toBitmap()
+                            NkAmbient.extract(ambientKey, bitmap) { color ->
+                                colorCallback?.invoke(item, color)
+                            }
+                        }
+                    })
+                }
+                binding.homeScrollPreviewKicker.apply {
+                    val context = context
+                    val parts = listOfNotNull(
+                        NkAmbient.typeLabelRes(item.type)?.let { context.getString(it) },
+                        item.year?.toString()
+                    )
+                    text = parts.joinToString(" · ")
+                    isGone = parts.isEmpty()
+                }
                 binding.homeScrollPreviewTags.apply {
-                    text = item.tags?.joinToString(" • ") ?: ""
+                    text = item.tags?.take(3)?.joinToString(" · ") ?: ""
                     isGone = item.tags.isNullOrEmpty()
-                    maxLines = 2
+                    maxLines = 1
                 }
                 binding.homeScrollPreviewTitle.text = item.name.html()
 

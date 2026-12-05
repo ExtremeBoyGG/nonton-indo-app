@@ -1,0 +1,85 @@
+# Nonton Indo: builds a signed APK for every vX.Y.Z tag and opens a DRAFT GitHub release.
+# The draft gets an auto-generated list of changes; edit it into friendly notes, then
+# press "Publish release". The in-app updater only sees published releases and shows
+# the release description as "Yang baru".
+#
+# Needed repository secrets (Settings > Secrets and variables > Actions):
+#   KEYSTORE_BASE64         the release keystore, base64-encoded
+#   SIGNING_STORE_PASSWORD  keystore password
+#   SIGNING_KEY_ALIAS       key alias
+#   SIGNING_KEY_PASSWORD    key password
+name: Rilis
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Check that the tag matches the app version
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          APP_VERSION=$(grep -E '^versionName' gradle/libs.versions.toml | cut -d'"' -f2)
+          if [ "$VERSION" != "$APP_VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match versionName $APP_VERSION in gradle/libs.versions.toml"
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Decode keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Secret KEYSTORE_BASE64 is missing"
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/nontonindo.jks"
+          echo "SIGNING_STORE_FILE=$RUNNER_TEMP/nontonindo.jks" >> "$GITHUB_ENV"
+
+      - name: Build signed APK
+        env:
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleStableRelease
+          # An unsigned build would be named app-stable-release-unsigned.apk, so this
+          # copy fails loudly if signing did not happen
+          cp app/build/outputs/apk/stable/release/app-stable-release.apk "NontonIndo-$VERSION.apk"
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "NontonIndo-$VERSION.apk" \
+            --draft \
+            --generate-notes \
+            --title "Nonton Indo $VERSION"
+
+      - name: Remove keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/nontonindo.jks"

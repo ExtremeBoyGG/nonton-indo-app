@@ -6,9 +6,19 @@ import android.os.Bundle
 import androidx.activity.result.ActivityResultLauncher
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -73,6 +83,7 @@ import com.lagradost.cloudstream3.CommonActivity.activity
 import com.lagradost.cloudstream3.CommonActivity.showToast
 import com.lagradost.cloudstream3.R
 import com.lagradost.cloudstream3.mvvm.logError
+import com.lagradost.cloudstream3.ui.subtitles.SubtitlesFragment
 import com.lagradost.cloudstream3.utils.DataStoreHelper
 import com.lagradost.cloudstream3.utils.DataStoreHelper.profileImages
 import com.lagradost.cloudstream3.utils.GitInfo.currentCommitHash
@@ -221,7 +232,12 @@ object SettingsFragmentScreen : Screen {
 
         Scaffold { _ ->
             Column(modifier = Modifier.verticalScroll(outerListState)) {
-                Spacer(modifier = Modifier.height(MaterialTheme.padding.small))
+                Text(
+                    text = stringResource(R.string.title_settings),
+                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 12.dp)
+                )
 
                 val default = DataStoreHelper.getDefaultAccount(
                     LocalContext.current
@@ -232,8 +248,12 @@ object SettingsFragmentScreen : Screen {
                 }
 
                 Row(
+                    verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
-                        .fillMaxSize()
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
                         .focusOutline()
                         .clickable {
                             activity.navigate(
@@ -241,10 +261,7 @@ object SettingsFragmentScreen : Screen {
                                 Bundle().apply { putBoolean("isFromMainActivity", true) }
                             )
                         }
-                        .padding(
-                            vertical = MaterialTheme.padding.large,
-                            horizontal = MaterialTheme.padding.medium
-                        )
+                        .padding(12.dp)
                 ) {
                     val image =
                         account.customImage ?: profileImages.getOrNull(account.defaultImageIndex)
@@ -253,20 +270,27 @@ object SettingsFragmentScreen : Screen {
                     AsyncImage(
                         contentScale = ContentScale.Crop,
                         model = image,
-                        modifier = Modifier.circleBorder(50.dp),
+                        modifier = Modifier.circleBorder(44.dp),
                         contentDescription = null,
                     )
                     Spacer(modifier = Modifier.width(MaterialTheme.padding.medium))
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = account.name,
-                            style = MaterialTheme.typography.titleLarge,
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onBackground,
                         )
                         Text(
-                            text = stringResource(R.string.title_settings),
-                            style = MaterialTheme.typography.bodyMedium,
+                            text = stringResource(R.string.nk_switch_profile),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                    Icon(
+                        painter = painterResource(R.drawable.nk_ic_chevron_right),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(MaterialTheme.padding.small))
@@ -285,10 +309,46 @@ object SettingsFragmentScreen : Screen {
                             modifier = Modifier
                                 .nestedScroll(parentFirstScrollConnection)
                         ) {
-                            screens.forEach { settingsTab ->
-                                SettingsTab(settingsTab)
+                            // Nonton Indo: grouped cards with tinted icon tiles
+                            NkSettingsCard(stringResource(R.string.nk_settings_watching)) {
+                                NkSettingsTabRow(screens[1], Color(0xFFFF4D5E), showDivider = false)
+                                NkSettingsRow(
+                                    icon = R.drawable.subtitles_gear_24px,
+                                    tint = Color(0xFFE879A6),
+                                    title = stringResource(R.string.player_subtitles_settings),
+                                    subtitle = stringResource(R.string.player_subtitles_settings_des),
+                                    showDivider = true,
+                                    onClick = { SubtitlesFragment.push(activity, false) },
+                                )
+                                NkSettingsTabRow(screens[0], Color(0xFF3FB8AF), showDivider = true)
                             }
+                            NkSettingsCard(stringResource(R.string.nk_settings_app)) {
+                                NkSettingsTabRow(screens[2], Color(0xFF8B7CF6), showDivider = false)
+                                NkSettingsTabRow(screens[5], Color(0xFFF2A93B), showDivider = true)
+                                NkSettingsTabRow(screens[3], Color(0xFF4CAF7A), showDivider = true)
+                            }
+                            NkSettingsCard(stringResource(R.string.nk_settings_account)) {
+                                NkSettingsTabRow(screens[4], Color(0xFF5B8DEF), showDivider = false)
+                            }
+                            NkSettingsCard(stringResource(R.string.nk_settings_about)) {
+                                NkSettingsRow(
+                                    icon = R.drawable.ic_outline_info_24,
+                                    tint = Color(0xFF9A96B8),
+                                    title = "${stringResource(R.string.app_name)} ${BuildConfig.VERSION_NAME}",
+                                    subtitle = stringResource(R.string.nk_based_on),
+                                    showDivider = false,
+                                    chevron = false,
+                                    onClick = {
+                                        clipboardHelper(
+                                            txt(R.string.extension_version),
+                                            "${BuildConfig.VERSION_NAME} ${activity?.currentCommitHash() ?: ""}"
+                                        )
+                                    },
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(4.dp))
                             BuildStamp()
+                            Spacer(modifier = Modifier.height(16.dp))
                         }
                     })
 
@@ -425,6 +485,110 @@ object SettingsFragmentScreen : Screen {
         DisposableEffect(Unit) {
             onDispose {
                 keyboardController?.hide()
+            }
+        }
+    }
+
+    /** Nonton Indo: small caps header + one rounded card holding a few rows. */
+    @Composable
+    fun NkSettingsCard(header: String, content: @Composable ColumnScope.() -> Unit) {
+        Text(
+            text = header.uppercase(),
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.2.sp
+            ),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 24.dp, top = 18.dp, bottom = 8.dp)
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainer),
+            content = content,
+        )
+    }
+
+    @Composable
+    fun NkSettingsTabRow(tab: SettingsNavigation, tint: Color, showDivider: Boolean) {
+        NkSettingsRow(
+            icon = tab.icon,
+            tint = tint,
+            title = stringResource(tab.title),
+            subtitle = tab.subtitle.map { stringResource(it) }.joinToString(", "),
+            showDivider = showDivider,
+            onClick = {
+                SearchableSettings.highlightKey = null
+                activity?.navigate(tab.navigation)
+            },
+        )
+    }
+
+    @Composable
+    fun NkSettingsRow(
+        icon: Int,
+        tint: Color,
+        title: String,
+        subtitle: String,
+        showDivider: Boolean,
+        chevron: Boolean = true,
+        onClick: () -> Unit,
+    ) {
+        if (showDivider) {
+            HorizontalDivider(
+                modifier = Modifier.padding(start = 60.dp),
+                thickness = 0.5.dp,
+                color = MaterialTheme.colorScheme.surfaceVariant
+            )
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusOutline()
+                .clickable(onClick = onClick)
+                .padding(horizontal = 12.dp, vertical = 12.dp)
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(tint.copy(alpha = 0.18f))
+            ) {
+                Icon(
+                    painter = painterResource(icon),
+                    contentDescription = null,
+                    tint = tint,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onBackground,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (chevron) {
+                Icon(
+                    painter = painterResource(R.drawable.nk_ic_chevron_right),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp)
+                )
             }
         }
     }

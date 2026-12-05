@@ -445,6 +445,16 @@ object AppContextUtils {
         )
     }
 
+    /**
+     * Nonton Indo: "NSFW on supported extensions" also switches on the NSFW media type. Before,
+     * the switch alone did nothing visible: NSFW extensions stayed filtered out of the source
+     * picker, the source chips, search and the extension list until NSFW was also ticked
+     * under the preferred media types.
+     */
+    fun Context.isNsfwEnabled(): Boolean =
+        PreferenceManager.getDefaultSharedPreferences(this)
+            .getBoolean(getString(R.string.enable_nsfw_on_providers_key), false)
+
     fun Context.filterProviderByPreferredMedia(hasHomePageIsRequired: Boolean = true): List<MainAPI> {
         // We are getting the weirdest crash ever done:
         // java.lang.ClassCastException: com.lagradost.cloudstream3.TvType cannot be cast to com.lagradost.cloudstream3.TvType
@@ -460,13 +470,16 @@ object AppContextUtils {
         Thread.currentThread().contextClassLoader = oldLoader
 
         val defaultSet = default.map { it.toString() }.toSet()
-        val currentPrefMedia = try {
+        val storedPrefMedia = try {
             PreferenceManager.getDefaultSharedPreferences(this)
                 .getStringSet(this.getString(R.string.prefer_media_type_key), defaultSet)
                 ?.mapNotNull { it.toIntOrNull() ?: return@mapNotNull null }
         } catch (e: Throwable) {
             null
         } ?: default
+        val currentPrefMedia = if (storedPrefMedia.isNotEmpty() && isNsfwEnabled()) {
+            storedPrefMedia + TvType.NSFW.ordinal
+        } else storedPrefMedia
         val langs = this.getApiProviderLangSettings()
         val hasUniversal = langs.contains(AllLanguagesName)
         val allApis =

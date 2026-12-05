@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nonton Indo: spotlight rail card - soft violet surface with a hairline edge -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="0"
+        android:endColor="@color/nk_surface"
+        android:startColor="@color/nk_surface_2" />
+    <stroke
+        android:width="1dp"
+        android:color="#14FFFFFF" />
+    <corners android:radius="16dp" />
+</shape>

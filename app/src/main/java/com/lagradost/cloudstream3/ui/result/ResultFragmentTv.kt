@@ -876,6 +876,8 @@ class ResultFragmentTv : BaseFragment<FragmentResultTvBinding>(
                         resultMetaContentRating.setText(d.contentRatingText)
                         resultNextAiring.setText(d.nextAiringEpisode)
                         resultNextAiringTime.setText(d.nextAiringDate)
+                        // Nonton Indo: hide the countdown pill too when there is no next episode
+                        resultNextAiringHolder.isVisible = d.nextAiringEpisode != null
                         resultPoster.loadImage(d.posterImage, headers = d.posterHeaders)
 
                         var isExpanded = false
@@ -923,7 +925,7 @@ class ResultFragmentTv : BaseFragment<FragmentResultTvBinding>(
                         comingSoon = d.comingSoon
                         resultTvComingSoon.isVisible = d.comingSoon
 
-                        populateChips(resultTag, d.tags)
+                        populateChips(resultTag, d.tags, R.style.NkGenreChip, R.attr.grayTextColor)
                         val prefs =
                             androidx.preference.PreferenceManager.getDefaultSharedPreferences(root.context)
                         val showCast = prefs.getBoolean(

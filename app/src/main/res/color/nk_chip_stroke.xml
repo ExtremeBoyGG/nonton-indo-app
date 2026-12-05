@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nonton Indo: chip outline; focused (TV remote) chips get the accent -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/nk_accent" android:state_focused="true"/>
+    <item android:color="@color/nk_text" android:state_checked="true"/>
+    <item android:color="@color/nk_line"/>
+</selector>

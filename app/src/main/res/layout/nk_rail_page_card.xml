@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nonton Indo: one poster on the "Semua" page (grid mode).
+     Shared ids match SearchResultBuilder; the nk_page_card_* extras are bound by NkRailPageAdapter. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="5dp"
+    android:paddingTop="6dp"
+    android:paddingEnd="5dp"
+    android:paddingBottom="6dp">
+
+    <androidx.cardview.widget.CardView
+        android:id="@+id/background_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:foreground="?attr/selectableItemBackground"
+        app:cardBackgroundColor="@color/nk_surface"
+        app:cardCornerRadius="8dp"
+        app:cardElevation="0dp">
+
+        <com.lagradost.cloudstream3.ui.home.NkPosterFrame
+            android:id="@+id/nk_page_card_frame"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <ImageView
+                android:id="@+id/imageView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/search_poster_img_des"
+                android:scaleType="centerCrop"
+                tools:src="@drawable/example_poster" />
+
+            <TextView
+                android:id="@+id/text_quality"
+                style="@style/TypeButton"
+                android:layout_gravity="top|start"
+                android:visibility="gone"
+                tools:text="HD" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|end"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/text_rating"
+                    style="@style/RatingButton"
+                    android:layout_width="wrap_content"
+                    android:layout_gravity="end"
+                    android:visibility="gone"
+                    tools:text="8.1"
+                    tools:visibility="visible" />
+
+                <TextView
+                    android:id="@+id/episode_text"
+                    style="@style/SearchBox"
+                    android:layout_width="wrap_content"
+                    android:layout_gravity="end"
+                    android:visibility="gone"
+                    tools:text="28 eps"
+                    tools:visibility="visible" />
+            </LinearLayout>
+
+            <!-- In "Daftarku" -->
+            <ImageView
+                android:id="@+id/nk_page_card_saved"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="bottom|start"
+                android:layout_marginStart="5dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/nk_bg_glass_dark_circle"
+                android:contentDescription="@string/nk_in_my_list"
+                android:padding="5dp"
+                android:src="@drawable/ic_baseline_bookmark_24"
+                android:visibility="gone"
+                app:tint="@color/nk_accent"
+                tools:visibility="visible" />
+
+            <!-- Watch progress of the last watched episode -->
+            <ProgressBar
+                android:id="@+id/nk_page_card_progress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="3dp"
+                android:layout_gravity="bottom"
+                android:max="100"
+                android:progressDrawable="@drawable/nk_progress_thin"
+                android:visibility="gone"
+                tools:progress="40"
+                tools:visibility="visible" />
+        </com.lagradost.cloudstream3.ui.home.NkPosterFrame>
+    </androidx.cardview.widget.CardView>
+
+    <TextView
+        android:id="@+id/imageText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="5dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@color/nk_text"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        tools:text="Sasaki to Pii-chan Season 2" />
+
+    <TextView
+        android:id="@+id/nk_page_card_meta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="1dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@color/nk_text_3"
+        android:textSize="10sp"
+        android:visibility="gone"
+        tools:text="E5 · sisa 12 mnt"
+        tools:visibility="visible" />
+</LinearLayout>

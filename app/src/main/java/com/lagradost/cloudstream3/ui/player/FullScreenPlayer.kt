@@ -1548,6 +1548,30 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
             playerSourcesBtt.setOnClickListener {
                 showMirrorsDialogue()
             }
+            // Nonton Indo: minimal phone controls. Subtitles open the source/subtitle picker,
+            // the rest of the controls live in one settings sheet.
+            root.findViewWithTag<View>("nk_player_subs")?.setOnClickListener {
+                autoHide()
+                showMirrorsDialogue()
+            }
+            root.findViewWithTag<View>("nk_player_settings")?.setOnClickListener { v ->
+                autoHide()
+                val c = v.context
+                val items = listOf(
+                    Triple(playerSpeedBtt, R.drawable.ic_baseline_speed_24, R.string.player_speed),
+                    Triple(playerTracksBtt, R.drawable.ic_baseline_equalizer_24, R.string.tracks),
+                    Triple(playerSubtitleOffsetBtt, R.drawable.ic_outline_subtitles_24, R.string.subtitle_offset),
+                    Triple(playerCompressorBtt, R.drawable.ic_compressor_24, R.string.compressor),
+                    Triple(playerRotateBtt, R.drawable.screen_rotation, R.string.rotate_video),
+                ).filter { it.first.isVisible }.map { (button, icon, label) ->
+                    com.lagradost.cloudstream3.ui.NkActionSheet.Item(icon, c.getString(label)) {
+                        button.performClick()
+                    }
+                }
+                com.lagradost.cloudstream3.ui.NkActionSheet.show(
+                    c, c.getString(R.string.nk_playback_settings), items, immersive = true
+                )
+            }
 
             playerTracksBtt.setOnClickListener {
                 showTracksDialogue()

@@ -133,7 +133,7 @@
             android:id="@+id/shadow_overlay"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@color/black_overlay" />
+            android:background="@drawable/nk_player_scrim" />
 
         <RelativeLayout
             android:layout_width="match_parent"
@@ -211,46 +211,28 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="80dp"
-                    android:layout_marginEnd="80dp"
+                    android:layout_marginStart="68dp"
+                    android:layout_marginEnd="124dp"
                     android:clipToPadding="false"
                     android:orientation="vertical"
-                    android:paddingTop="20dp"
+                    android:paddingTop="16dp"
                     app:layout_constraintLeft_toLeftOf="parent"
                     app:layout_constraintTop_toTopOf="parent">
-
-                    <TextView
-                        android:id="@+id/player_video_title_rez"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="2.5dp"
-                        android:gravity="center"
-                        android:textColor="@color/white"
-                        tools:text="1920x1080" />
-
-
-                    <TextView
-                        android:id="@+id/player_video_info"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:layout_marginBottom="2.5dp"
-                        android:textColor="@color/white"
-                        android:visibility="gone"
-                        tools:text="HEVC" />
 
                     <LinearLayout
                         android:id="@+id/player_video_title_holder"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:gravity="center">
+                        android:gravity="start|center_vertical">
                         <TextView
                             android:maxLines="2"
                             android:id="@+id/player_video_title"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:gravity="center"
+                            android:gravity="start|center_vertical"
+                            android:fontFamily="@font/plus_jakarta_bold"
                             android:textColor="@color/white"
+                            android:textSize="17sp"
                             android:textStyle="bold"
                             android:visibility="visible"
                             tools:text="Hello world " />
@@ -265,6 +247,27 @@
                             android:layout_gravity="center"/>
                     </LinearLayout>
 
+                    <TextView
+                        android:id="@+id/player_video_title_rez"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:gravity="start|center_vertical"
+                        android:textColor="@color/nk_meta"
+                        android:textSize="12sp"
+                        tools:text="1920x1080" />
+
+
+                    <TextView
+                        android:id="@+id/player_video_info"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="start|center_vertical"
+                        android:layout_marginBottom="2.5dp"
+                        android:textColor="@color/white"
+                        android:visibility="gone"
+                        tools:text="HEVC" />
+
                     <TextClock
                         android:id="@+id/player_video_clock"
                         android:layout_width="wrap_content"
@@ -273,6 +276,37 @@
                         android:gravity="end"
                         android:visibility="gone"
                         android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Nonton Indo: subtitles + playback settings (found by tag, no new ids:
+                     the TV layout is bound with the same binding class) -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end|top"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginEnd="12dp"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/video_tap_button_always_white"
+                        android:contentDescription="@string/player_subtitles_settings"
+                        android:padding="12dp"
+                        android:src="@drawable/ic_outline_subtitles_24"
+                        android:tag="nk_player_subs"
+                        app:tint="@color/white" />
+
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/video_tap_button_always_white"
+                        android:contentDescription="@string/nk_playback_settings"
+                        android:padding="12dp"
+                        android:src="@drawable/ic_baseline_tune_24"
+                        android:tag="nk_player_settings"
+                        app:tint="@color/white" />
                 </LinearLayout>
 
                 <!-- Removed as it has no use anymore-->
@@ -291,9 +325,10 @@
 
                 <LinearLayout
                     android:id="@+id/player_go_back_holder"
-                    android:layout_width="70dp"
-                    android:layout_height="70dp"
-                    android:layout_margin="5dp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginTop="10dp"
                     android:orientation="horizontal"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent">
@@ -306,8 +341,8 @@
 
                         <ImageView
                             android:id="@+id/player_go_back"
-                            android:layout_width="70dp"
-                            android:layout_height="70dp"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
                             android:layout_gravity="center"
                             android:background="@drawable/video_tap_button_always_white"
                             android:clickable="true"
@@ -317,7 +352,7 @@
                             android:nextFocusRight="@id/player_restart"
                             android:nextFocusUp="@id/player_go_back"
                             android:nextFocusDown="@id/player_pause_play"
-                            android:padding="20dp"
+                            android:padding="12dp"
                             android:src="@drawable/ic_baseline_arrow_back_24"
                             android:tag="@string/tv_no_focus_tag"
                             app:tint="@android:color/white" />
@@ -494,7 +529,8 @@
                         android:layout_width="70dp"
                         android:layout_height="70dp"
                         android:layout_gravity="center"
-                        android:background="@drawable/video_tap_button"
+                        android:background="@drawable/video_tap_button_always_white"
+                        android:padding="12dp"
                         android:nextFocusLeft="@id/player_rew"
 
                         android:nextFocusRight="@id/player_ffwd"
@@ -630,20 +666,23 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/skip_chapter_button"
                 style="@style/NiceButton"
-                android:layout_width="150dp"
-                android:layout_height="40dp"
-                android:layout_marginTop="60dp"
-                android:layout_marginEnd="100dp"
-                android:backgroundTint="@color/skipOpTransparent"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:layout_marginEnd="20dp"
+                android:layout_marginBottom="10dp"
+                android:backgroundTint="@color/nk_text"
                 android:maxLines="1"
-                android:padding="10dp"
-                android:textColor="@color/white"
+                android:paddingHorizontal="14dp"
+                android:textColor="@color/nk_ink"
+                android:textSize="13sp"
                 android:visibility="gone"
-                app:cornerRadius="@dimen/rounded_button_radius"
+                app:icon="@drawable/ic_baseline_skip_next_rounded_24"
+                app:iconTint="@color/nk_ink"
+                app:iconSize="18dp"
+                app:cornerRadius="100dp"
+                app:layout_constraintBottom_toTopOf="@+id/bottom_player_bar"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="@+id/player_top_holder"
-                app:strokeColor="@color/white"
-                app:strokeWidth="1dp"
+                app:strokeWidth="0dp"
                 tools:text="Skip Opening"
                 tools:visibility="visible" />
 
@@ -706,12 +745,14 @@
                     tools:ignore="ContentDescription" />
             </LinearLayout>
 
+            <!-- Nonton Indo: minimal bottom bar: thin seek bar, then time on the left and
+                 a few icon-only controls on the right. Less used controls (speed, tracks,
+                 compressor, subtitle sync, rotate) moved to the settings sheet (top right). -->
             <LinearLayout
                 android:id="@+id/bottom_player_bar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
-                android:gravity="center_vertical"
+                android:layout_marginBottom="6dp"
                 android:orientation="vertical"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent">
@@ -721,243 +762,234 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layoutDirection="ltr"
-                    android:orientation="horizontal"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
                     tools:visibility="visible">
 
-                    <TextView
-                        android:id="@id/exo_position"
-                        android:layout_width="wrap_content"
-                        android:layout_height="30dp"
-                        android:layout_gravity="center"
-                        android:layout_marginStart="20dp"
-                        android:gravity="end|center_vertical"
-                        android:includeFontPadding="false"
-                        android:minWidth="50dp"
-                        android:paddingLeft="4dp"
-                        android:paddingRight="4dp"
-                        android:textColor="@android:color/white"
-                        android:textSize="14sp"
-                        android:textStyle="normal"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        tools:text="15:30" />
-
                     <FrameLayout
+
                         android:id="@+id/previewFrameLayout"
+
                         android:layout_width="0dp"
+
                         android:layout_height="0dp"
+
                         android:layout_marginStart="16dp"
+
                         android:layout_marginEnd="16dp"
+
                         android:layout_marginBottom="16dp"
+
                         android:background="@drawable/video_frame"
+
                         android:visibility="invisible"
+
                         app:layout_constraintBottom_toTopOf="@+id/exo_progress"
+
                         app:layout_constraintDimensionRatio="16:9"
+
                         app:layout_constraintEnd_toEndOf="parent"
+
                         app:layout_constraintHorizontal_bias="0.0"
+
                         app:layout_constraintStart_toStartOf="parent"
+
                         app:layout_constraintWidth_default="percent"
+
                         app:layout_constraintWidth_percent="0.25"
+
                         tools:visibility="visible">
 
+
+
                         <ImageView
+
                             android:id="@+id/previewImageView"
+
                             android:layout_width="match_parent"
+
                             android:layout_height="match_parent"
+
                             android:layout_margin="@dimen/video_frame_width"
+
                             android:importantForAccessibility="no"
+
                             android:scaleType="centerCrop" />
+
                     </FrameLayout>
 
                     <com.lagradost.cloudstream3.ui.player.live.LivePreviewTimeBar
                         android:id="@id/exo_progress"
                         android:layout_width="0dp"
-                        android:layout_height="30dp"
-                        android:layout_weight="1"
-                        app:bar_height="2dp"
-                        app:layout_constraintBottom_toBottomOf="@id/exo_position"
-                        app:layout_constraintEnd_toStartOf="@id/exo_duration"
-                        app:layout_constraintStart_toEndOf="@+id/exo_position"
-                        app:played_color="?attr/colorPrimary"
-
-                        app:scrubber_color="?attr/colorPrimary"
-                        app:scrubber_dragged_size="26dp"
-                        app:scrubber_enabled_size="24dp"
-                        app:unplayed_color="@color/videoProgress" />
-
-                    <TextView
-                        android:id="@id/exo_duration"
-                        android:layout_width="wrap_content"
-                        android:layout_height="30dp"
-                        android:layout_gravity="center|center_vertical"
-
-                        android:layout_marginEnd="20dp"
-                        android:includeFontPadding="false"
-                        android:minWidth="50dp"
-                        android:paddingLeft="4dp"
-                        android:paddingRight="4dp"
-                        android:textColor="@android:color/white"
-                        android:textSize="14sp"
-                        android:textStyle="normal"
-                        app:layout_constraintBaseline_toBaselineOf="@id/exo_position"
+                        android:layout_height="28dp"
+                        app:bar_height="3dp"
+                        app:buffered_color="#4DFFFFFF"
+                        app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
-                        tools:text="23:20" />
-
-                    <TextView
-                        android:id="@+id/time_live"
-                        android:layout_width="wrap_content"
-                        android:layout_height="30dp"
-                        android:layout_gravity="center|center_vertical"
-                        android:layout_marginEnd="20dp"
-                        android:includeFontPadding="false"
-                        android:minWidth="50dp"
-                        android:paddingLeft="4dp"
-                        android:paddingRight="4dp"
-                        android:textColor="@android:color/white"
-                        android:textSize="14sp"
-                        android:textStyle="normal"
-                        android:visibility="gone"
-                        app:layout_constraintBaseline_toBaselineOf="@id/exo_position"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        android:text="@string/player_is_live" />
-
-                    <TextView
-                        android:id="@+id/time_left"
-                        android:layout_width="wrap_content"
-                        android:layout_height="30dp"
-                        android:layout_gravity="center|center_vertical"
-
-                        android:layout_marginEnd="20dp"
-                        android:includeFontPadding="false"
-                        android:minWidth="50dp"
-                        android:paddingLeft="4dp"
-                        android:paddingRight="4dp"
-                        android:textColor="@android:color/white"
-                        android:textSize="14sp"
-                        android:textStyle="normal"
-                        android:visibility="gone"
-                        app:layout_constraintBaseline_toBaselineOf="@id/exo_position"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        tools:text="-23:20" />
-
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:played_color="@color/nk_accent"
+                        app:scrubber_color="@color/white"
+                        app:scrubber_dragged_size="18dp"
+                        app:scrubber_enabled_size="12dp"
+                        app:unplayed_color="#33FFFFFF" />
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
                 <HorizontalScrollView
                     android:id="@+id/player_controls_scroll"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center">
+                    android:fillViewport="true"
+                    android:scrollbars="none">
 
                     <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="60dp"
-                        android:gravity="center"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:gravity="center_vertical"
+                        android:layoutDirection="ltr"
                         android:orientation="horizontal"
-                        android:paddingTop="10dp"
-                        android:paddingBottom="10dp">
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/player_lock"
-                            style="@style/VideoButton"
-                            android:nextFocusLeft="@id/player_skip_episode"
-                            android:nextFocusRight="@id/player_resize_btt"
-                            android:text="@string/video_lock"
-                            app:icon="@drawable/video_locked"
-
-                            app:iconSize="30dp" />
+                        android:paddingStart="20dp"
+                        android:paddingEnd="10dp">
 
                         <LinearLayout
                             android:id="@+id/player_lock_holder"
-                            android:layout_width="wrap_content"
+                            android:layout_width="0dp"
                             android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:gravity="center_vertical"
                             android:orientation="horizontal">
 
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/player_rotate_btt"
-                                style="@style/VideoButton"
-                                android:nextFocusLeft="@id/player_lock"
+                            <TextView
+                                android:id="@id/exo_position"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/plus_jakarta_sans"
+                                android:includeFontPadding="false"
+                                android:textColor="#E6FFFFFF"
+                                android:textSize="12sp"
+                                tools:text="05:38" />
 
-                                android:nextFocusRight="@id/player_resize_btt"
-                                android:text="@string/rotate_video"
-                                app:icon="@drawable/screen_rotation" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:includeFontPadding="false"
+                                android:text=" / "
+                                android:textColor="#80FFFFFF"
+                                android:textSize="12sp"
+                                tools:ignore="HardcodedText" />
+
+                            <TextView
+                                android:id="@id/exo_duration"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/plus_jakarta_sans"
+                                android:includeFontPadding="false"
+                                android:textColor="#99FFFFFF"
+                                android:textSize="12sp"
+                                tools:text="25:40" />
+
+                            <TextView
+                                android:id="@+id/time_live"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/plus_jakarta_sans"
+                                android:includeFontPadding="false"
+                                android:textColor="#99FFFFFF"
+                                android:textSize="12sp"
+                                android:text="@string/player_is_live"
+                                android:visibility="gone" />
+
+                            <TextView
+                                android:id="@+id/time_left"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/plus_jakarta_sans"
+                                android:includeFontPadding="false"
+                                android:textColor="#99FFFFFF"
+                                android:textSize="12sp"
+                                android:visibility="gone"
+                                tools:text="-20:02" />
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="1dp"
+                                android:layout_weight="1" />
+
+                            <!-- reached through the settings sheet -->
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:visibility="gone">
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/player_rotate_btt"
+                                    style="@style/NkPlayerIconButton"
+                                    android:text="@string/rotate_video"
+                                    app:icon="@drawable/screen_rotation" />
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/player_speed_btt"
+                                    style="@style/NkPlayerIconButton"
+                                    android:text="@string/player_speed"
+                                    app:icon="@drawable/ic_baseline_speed_24" />
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/player_subtitle_offset_btt"
+                                    style="@style/NkPlayerIconButton"
+                                    android:text="@string/subtitle_offset"
+                                    app:icon="@drawable/ic_outline_subtitles_24"
+                                    android:visibility="gone" />
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/player_tracks_btt"
+                                    style="@style/NkPlayerIconButton"
+                                    android:text="@string/tracks"
+                                    app:icon="@drawable/ic_baseline_equalizer_24" />
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/player_compressor_btt"
+                                    style="@style/NkPlayerIconButton"
+                                    android:text="@string/compressor"
+                                    app:icon="@drawable/ic_compressor_24" />
+                            </LinearLayout>
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/player_resize_btt"
-                                style="@style/VideoButton"
-                                android:nextFocusLeft="@id/player_rotate_btt"
-
-                                android:nextFocusRight="@id/player_speed_btt"
+                                style="@style/NkPlayerIconButton"
+                                android:contentDescription="@string/video_aspect_ratio_resize"
+                                android:nextFocusLeft="@id/player_lock"
+                                android:nextFocusRight="@id/player_sources_btt"
                                 android:text="@string/video_aspect_ratio_resize"
                                 app:icon="@drawable/ic_baseline_aspect_ratio_24" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/player_speed_btt"
-                                style="@style/VideoButton"
-                                android:nextFocusLeft="@id/player_resize_btt"
-
-                                android:nextFocusRight="@id/player_subtitle_offset_btt"
-                                app:icon="@drawable/ic_baseline_speed_24"
-                                tools:text="Speed" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/player_subtitle_offset_btt"
-                                style="@style/VideoButton"
-                                android:nextFocusLeft="@id/player_speed_btt"
-                                android:nextFocusRight="@id/player_sources_btt"
-                                android:text="@string/subtitle_offset"
-
-                                android:visibility="gone"
-                                app:icon="@drawable/ic_outline_subtitles_24"
-                                tools:visibility="visible" />
-
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/player_sources_btt"
-                                style="@style/VideoButton"
-                                android:layout_height="40dp"
-
-                                android:nextFocusLeft="@id/player_subtitle_offset_btt"
-                                android:nextFocusRight="@id/player_tracks_btt"
-                                android:text="@string/video_source"
-                                app:icon="@drawable/ic_baseline_playlist_play_24" />
-
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/player_tracks_btt"
-                                style="@style/VideoButton"
-                                android:layout_height="40dp"
-
-                                android:nextFocusLeft="@id/player_sources_btt"
-                                android:nextFocusRight="@id/player_compressor_btt"
-                                android:text="@string/tracks"
-                                app:icon="@drawable/ic_baseline_equalizer_24" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/player_compressor_btt"
-                                style="@style/VideoButton"
-                                android:layout_height="40dp"
-                                android:nextFocusLeft="@id/player_tracks_btt"
+                                style="@style/NkPlayerIconButton"
+                                android:contentDescription="@string/video_source"
+                                android:nextFocusLeft="@id/player_resize_btt"
                                 android:nextFocusRight="@id/player_skip_op"
-                                android:text="@string/compressor"
-                                app:icon="@drawable/ic_compressor_24" />
-
+                                android:text="@string/video_source"
+                                app:icon="@drawable/ic_baseline_dns_24" />
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/player_skip_op"
-                                style="@style/VideoButton"
+                                style="@style/NkPlayerIconButton"
+                                android:contentDescription="@string/video_skip_op"
                                 android:nextFocusLeft="@id/player_sources_btt"
-
                                 android:nextFocusRight="@id/player_skip_episode"
                                 android:text="@string/video_skip_op"
                                 app:icon="@drawable/ic_baseline_fast_forward_24" />
-
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/player_skip_episode"
-                                style="@style/VideoButton"
+                                style="@style/NkPlayerIconButton"
+                                android:contentDescription="@string/next_episode"
                                 android:nextFocusLeft="@id/player_skip_op"
                                 android:nextFocusRight="@id/player_lock"
                                 android:text="@string/next_episode"
                                 app:icon="@drawable/ic_baseline_skip_next_24" />
-
                         </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/player_lock"
+                            style="@style/NkPlayerIconButton"
+                            android:contentDescription="@string/video_lock"
+                            android:nextFocusLeft="@id/player_skip_episode"
+                            android:nextFocusRight="@id/player_resize_btt"
+                            android:text="@string/video_lock"
+                            app:icon="@drawable/video_locked" />
                     </LinearLayout>
                 </HorizontalScrollView>
             </LinearLayout>

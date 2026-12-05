@@ -41,6 +41,7 @@ object InAppUpdater {
     private const val GITHUB_USER_NAME = "recloudstream"
     private const val GITHUB_REPO = "cloudstream"
 
+    private const val NONTONKU_UPDATES_ENABLED = false
     private const val PRERELEASE_PACKAGE_NAME = "com.lagradost.cloudstream3.prerelease"
     private const val LOG_TAG = "InAppUpdater"
 
@@ -86,6 +87,9 @@ object InAppUpdater {
     private suspend fun Activity.getAppUpdate(installPrerelease: Boolean): Update {
         return try {
             when {
+                // Nonton Indo: the upstream updater points to official CloudStream releases,
+                // which are a different app. Off until Nonton Indo publishes its own releases.
+                !NONTONKU_UPDATES_ENABLED -> Update(false, null, null, null, null)
                 // No updates on debug version
                 BuildConfig.DEBUG -> Update(false, null, null, null, null)
                 BuildConfig.FLAVOR == "prerelease" || installPrerelease -> getPreReleaseUpdate()

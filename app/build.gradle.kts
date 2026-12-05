@@ -85,6 +85,16 @@ android {
     }
 
     signingConfigs {
+        // Nonton Indo: our own release key, used by .github/workflows/release.yml.
+        // SIGNING_STORE_FILE points to the keystore the workflow decodes from GitHub Secrets.
+        if (System.getenv("SIGNING_STORE_FILE") != null) {
+            create("nontonindo") {
+                storeFile = file(System.getenv("SIGNING_STORE_FILE"))
+                storePassword = System.getenv("SIGNING_STORE_PASSWORD")
+                keyAlias = System.getenv("SIGNING_KEY_ALIAS")
+                keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+            }
+        }
         // We just use SIGNING_KEY_ALIAS here since it won't change
         // so won't kill the configuration cache.
         if (System.getenv("SIGNING_KEY_ALIAS") != null) {
@@ -103,7 +113,7 @@ android {
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "com.lagradost.cloudstream3"
+        applicationId = "com.extremeboy.nontonindo"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = libs.versions.versionCode.get().toInt()
@@ -140,6 +150,12 @@ android {
             "\"" + (System.getenv("ANILIST_KEY") ?: localProperties["anilist.key"]) + "\""
         )
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Nonton Indo: one APK, but only for real phones/TVs (ARM). The x86/x86_64 copies of the
+        // native libs only serve emulators and a few Intel tablets and add ~20 MB to the APK.
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
     }
 
     buildTypes {
@@ -166,6 +182,9 @@ android {
     productFlavors {
         create("stable") {
             dimension = "state"
+            if (signingConfigs.names.contains("nontonindo")) {
+                signingConfig = signingConfigs.getByName("nontonindo")
+            }
         }
         create("prerelease") {
             dimension = "state"
@@ -291,6 +310,8 @@ dependencies {
     implementation(libs.nicehttp) // HTTP Lib
 
     implementation(libs.bundles.compose)
+    // Nonton Indo: the Compose layout inspector is a developer tool, keep it out of the user APK
+    debugImplementation(libs.compose.ui.tooling)
     implementation(libs.activity.compose)
     implementation(libs.kotlinx.io.core) // Logcat parser
 

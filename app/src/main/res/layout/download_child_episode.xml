@@ -10,7 +10,7 @@
     android:focusable="true"
     android:nextFocusLeft="@id/nav_rail_view"
     android:nextFocusRight="@id/download_button"
-    app:cardBackgroundColor="@color/transparent"
+    app:cardBackgroundColor="@color/nk_surface"
     app:cardCornerRadius="@dimen/rounded_image_radius"
     app:cardElevation="0dp">
 
@@ -72,7 +72,7 @@
                 android:marqueeRepeatLimit="marquee_forever"
                 android:scrollHorizontally="true"
                 android:singleLine="true"
-                android:textColor="?attr/textColor"
+                android:textColor="@color/nk_text"
                 tools:text="Episode 1 Episode 1 Episode 1 Episode 1 Episode 1 Episode 1 Episode 1" />
 
             <TextView
@@ -83,7 +83,7 @@
                 android:layout_marginStart="10dp"
                 android:layout_marginEnd="10dp"
                 android:gravity="center_vertical"
-                android:textColor="?attr/grayTextColor"
+                android:textColor="@color/nk_text_3"
                 tools:text="128MB / 237MB" />
         </LinearLayout>
         </LinearLayout>

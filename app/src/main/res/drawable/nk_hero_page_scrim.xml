@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nonton Indo: darkens the lower part of a hero banner so the title and buttons stay readable,
+     ending in the page color so the hero flows into the rails below without a seam. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:startColor="#000D0B1E"
+        android:centerColor="#B80D0B1E"
+        android:centerY="0.45"
+        android:endColor="#FF0D0B1E" />
+</shape>

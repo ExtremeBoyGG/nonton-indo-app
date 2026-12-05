@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nonton Indo: one wide card of the feed - the poster cropped to landscape, the episode badge,
+     and the title on a dark band at the bottom -->
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    app:cardBackgroundColor="@color/nk_surface"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="0dp">
+
+    <com.lagradost.cloudstream3.ui.home.NkPosterFrame
+        android:id="@+id/nk_wide_frame"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <ImageView
+            android:id="@+id/nk_wide_image"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            tools:src="@drawable/example_poster" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:background="@color/nk_badge_bg"
+            android:orientation="vertical"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="6dp">
+
+            <TextView
+                android:id="@+id/nk_wide_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:maxLines="1"
+                android:textColor="@color/nk_text"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                tools:text="Jujutsu Kaisen" />
+
+            <TextView
+                android:id="@+id/nk_wide_meta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:ellipsize="end"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:maxLines="1"
+                android:textColor="@color/nk_text_2"
+                android:textSize="11sp"
+                tools:text="Anime · 23 eps" />
+        </LinearLayout>
+
+        <TextView
+                android:id="@+id/nk_wide_ep"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|start"
+                android:layout_margin="6dp"
+                android:background="@drawable/nk_bg_badge"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:maxLines="1"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="2dp"
+                android:textColor="@color/white"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:text="Eps 12"
+                tools:visibility="visible" />
+    </com.lagradost.cloudstream3.ui.home.NkPosterFrame>
+</androidx.cardview.widget.CardView>

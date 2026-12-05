@@ -322,8 +322,8 @@ object PluginManager {
         }
 
         main {
-            val uitext = txt(R.string.plugins_updated, updatedPlugins.size)
-            createNotification(activity, uitext, updatedPlugins)
+            // Nonton Indo: background updates stay silent
+            Log.i(TAG, "Auto-updated ${updatedPlugins.size} plugins")
             /*val navBadge = (activity as MainActivity).binding?.navRailView?.getOrCreateBadge(R.id.navigation_settings)
             navBadge?.isVisible = true
             navBadge?.number = 5*/
@@ -433,8 +433,8 @@ object PluginManager {
         }
 
         main {
-            val uitext = txt(R.string.plugins_downloaded, newDownloadPlugins.size)
-            createNotification(activity, uitext, newDownloadPlugins)
+            // Nonton Indo: background downloads stay silent
+            Log.i(TAG, "Auto-downloaded ${newDownloadPlugins.size} plugins")
         }
 
         // ioSafe {

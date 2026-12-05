@@ -711,6 +711,10 @@ object DataStoreHelper {
      */
     fun setViewPosAndResume(id: Int?, position: Long, duration: Long, currentEpisode: Any?, nextEpisode: Any?) {
         setViewPos(id, position, duration)
+        // Nonton Indo: keep a permanent watch history next to the (self-pruning) resume list
+        if (duration >= 30_000) {
+            com.lagradost.cloudstream3.ui.history.NkWatchHistory.record(currentEpisode, position)
+        }
         if (id != null) {
             when (val meta = currentEpisode) {
                 is ResultEpisode -> {

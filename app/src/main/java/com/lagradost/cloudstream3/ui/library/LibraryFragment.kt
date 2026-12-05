@@ -433,6 +433,8 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
                             libraryTabLayout,
                             viewpager,
                         ) { tab, position ->
+                            // Nonton Indo: pill + label as one view so the text is always centered
+                            if (isLayout(PHONE)) tab.setCustomView(R.layout.nk_library_tab_chip)
                             tab.text = pages.getOrNull(position)?.title?.asStringNull(context)
                             tab.view.tag = "tv_no_focus_tag"
                             tab.view.nextFocusDownId = R.id.search_result_root

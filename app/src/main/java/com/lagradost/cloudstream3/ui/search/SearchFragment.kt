@@ -20,10 +20,18 @@ import androidx.appcompat.widget.SearchView
 import androidx.core.view.isVisible
 import androidx.fragment.app.activityViewModels
 import androidx.preference.PreferenceManager
+import com.lagradost.cloudstream3.utils.AppContextUtils.isNsfwEnabled
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.doOnLayout
+import androidx.core.view.updatePadding
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
+import com.lagradost.cloudstream3.ui.home.NkRailPage
+import com.lagradost.cloudstream3.ui.home.NkRailPageAdapter
+import com.lagradost.cloudstream3.ui.home.NkRankTextView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
@@ -84,6 +92,11 @@ import com.lagradost.cloudstream3.utils.UIHelper.hideKeyboard
 import java.util.Locale
 import java.util.concurrent.locks.ReentrantLock
 
+/** Nonton Indo: search results shown as a poster grid instead of list rows */
+private const val NK_SEARCH_GRID_KEY = "nk_search_grid"
+private const val NK_RECENT_MAX = 12
+private const val NK_POPULAR_MAX = 10
+
 class SearchFragment : BaseFragment<FragmentSearchBinding>(
     BaseFragment.BindingCreator.Bind(FragmentSearchBinding::bind)
 ) {
@@ -111,6 +124,12 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
     }
 
     private val searchViewModel: SearchViewModel by activityViewModels()
+
+    // Nonton Indo (phone): "Populer di [sumber]" comes from the home page of the current source
+    private val homeViewModel: HomeViewModel by activityViewModels()
+    private var nkStates: Map<String, NkRailPage.TitleState> = emptyMap()
+    private var nkHistoryCallback: ((SearchHistoryCallback) -> Unit)? = null
+    private var nkAdvancedSearch = true
     private var bottomSheetDialog: BottomSheetDialog? = null
 
     private val speechRecognizerLauncher =
@@ -150,6 +169,7 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
     override fun onResume() {
         super.onResume()
         searchViewModel.clearSuggestions()
+        nkReloadStates()
         afterPluginsLoadedEvent += ::reloadRepos
     }
 
@@ -171,6 +191,9 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
         searchViewModel.clearSuggestions()
         // don't resume state from prev search
         (binding?.searchMasterRecycler?.adapter as? BaseAdapter<*, *>)?.clearState()
+        if (binding?.searchMasterRecycler?.adapter is NkSearchResultsAdapter) {
+            binding?.searchMasterRecycler?.scrollToPosition(0)
+        }
         context?.let { ctx ->
             val default = enumValues<TvType>().sorted().filter { it != TvType.NSFW }
                 .map { it.ordinal.toString() }.toSet()
@@ -178,6 +201,8 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
                 .getStringSet(this.getString(R.string.prefer_media_type_key), default)
                 ?.ifEmpty { default } ?: default)
                 .mapNotNull { it.toIntOrNull() ?: return@mapNotNull null }
+                // Nonton Indo: the NSFW switch also turns on the NSFW media type
+                .let { if (ctx.isNsfwEnabled()) it + TvType.NSFW.ordinal else it }
 
             val settings = ctx.getApiSettings()
 
@@ -229,6 +254,14 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
         // Fix grid
         currentSpan = view.context.getSpanCount()
         binding?.searchAutofitResults?.spanCount = currentSpan
+        // Nonton Indo: grouped results grid follows the rotation too
+        (binding?.searchMasterRecycler?.adapter as? NkSearchResultsAdapter)?.let { results ->
+            if (!results.listMode) {
+                results.setMode(false, currentSpan)
+                (binding?.searchMasterRecycler?.layoutManager as? GridLayoutManager)?.spanCount =
+                    currentSpan
+            }
+        }
         HomeFragment.configEvent.invoke()
     }
 
@@ -409,6 +442,7 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
 
         val settingsManager = context?.let { PreferenceManager.getDefaultSharedPreferences(it) }
         val isAdvancedSearch = settingsManager?.getBoolean("advanced_search", true) ?: true
+        nkAdvancedSearch = isAdvancedSearch
         val isSearchSuggestionsEnabled = settingsManager?.getBoolean("search_suggestions_enabled", true) ?: true
 
         selectedSearchTypes = DataStoreHelper.searchPreferenceTags.toMutableList()
@@ -459,7 +493,11 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
                     searchAutofitResults.isVisible = !showHistory && !isAdvancedSearch
                     // Hide suggestions when showing history or showing search results
                     searchSuggestionsRecycler.isVisible = !showHistory && isSearchSuggestionsEnabled
+                    // Nonton Indo: "recent searches" label follows the history list
+                    root.findViewWithTag<View>("nk_search_recent")?.isVisible =
+                        showHistory && !searchViewModel.currentHistory.value.isNullOrEmpty()
                 }
+                if (isLayout(PHONE)) nkShowEmptyState(showHistory)
 
                 return true
             }
@@ -506,7 +544,7 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
                     if (index == -1) Int.MAX_VALUE else index
                 })
 
-                (binding.searchMasterRecycler.adapter as? ParentItemAdapter)?.apply {
+                run {
                     val newItems = sortedList.map { (providerName, providerData) ->
                         val dataList = providerData.list
                         val dataListFiltered =
@@ -524,8 +562,14 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
                         )
                     }
 
-                    submitList(newItems)
-                    //notifyDataSetChanged()
+                    when (val adapter = binding.searchMasterRecycler.adapter) {
+                        is NkSearchResultsAdapter -> {
+                            adapter.submitGroups(newItems)
+                            nkUpdateSummary()
+                        }
+
+                        is ParentItemAdapter -> adapter.submitList(newItems)
+                    }
                 }
             } catch (e: Exception) {
                 logError(e)
@@ -556,11 +600,11 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
                 }
             })
 
-        val historyAdapter = SearchHistoryAdaptor { click ->
+        val historyCallback: (SearchHistoryCallback) -> Unit = historyCallback@{ click ->
             val searchItem = click.item
             when (click.clickAction) {
                 SEARCH_HISTORY_OPEN -> {
-                    if (searchItem == null) return@SearchHistoryAdaptor
+                    if (searchItem == null) return@historyCallback
                     searchViewModel.clearSearch()
                     if (searchItem.type.isNotEmpty())
                         updateChips(
@@ -571,7 +615,7 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
                 }
 
                 SEARCH_HISTORY_REMOVE -> {
-                    if (searchItem == null) return@SearchHistoryAdaptor
+                    if (searchItem == null) return@historyCallback
                     removeKey("$currentAccount/$SEARCH_HISTORY_KEY", searchItem.key)
                     searchViewModel.updateHistory()
                 }
@@ -613,6 +657,8 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
                 }
             }
         }
+        val historyAdapter = SearchHistoryAdaptor(historyCallback)
+        nkHistoryCallback = historyCallback
 
         val suggestionAdapter = SearchSuggestionAdapter { callback ->
             when (callback.clickAction) {
@@ -647,6 +693,9 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
 
             searchMasterRecycler.layoutManager = GridLayoutManager(context, 1)
 
+            // Nonton Indo: grouped results, recent chips and the popular list on phones
+            if (isLayout(PHONE)) nkSetupPhone(this)
+
             // Automatically search the specified query, this allows the app search to launch from intent
             var sq =
                 arguments?.getString(SEARCH_QUERY) ?: savedInstanceState?.getString(SEARCH_QUERY)
@@ -670,6 +719,9 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
 
         observe(searchViewModel.currentHistory) { list ->
             (binding.searchHistoryRecycler.adapter as? SearchHistoryAdaptor?)?.submitList(list)
+            if (isLayout(PHONE)) nkUpdateRecent(list)
+            binding.root.findViewWithTag<View>("nk_search_recent")?.isVisible =
+                binding.searchHistoryRecycler.isVisible && list.isNotEmpty()
              // Scroll to top to show newest items (list is sorted by newest first)
             if (list.isNotEmpty()) {
                 binding.searchHistoryRecycler.scrollToPosition(0)
@@ -700,5 +752,150 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
         }
 
         searchViewModel.updateHistory()
+    }
+
+    // ---- Nonton Indo (phone) -------------------------------------------------------------------
+
+    private fun nkSetupPhone(binding: FragmentSearchBinding) {
+        val ctx = binding.root.context
+        val density = ctx.resources.displayMetrics.density
+        val prefs = PreferenceManager.getDefaultSharedPreferences(ctx)
+
+        // Results grouped per source, as a list or a poster grid
+        val results = NkSearchResultsAdapter(
+            clickCallback = { callback -> SearchHelper.handleSearchClickCallback(callback) },
+            expandCallback = { group ->
+                bottomSheetDialog = activity?.loadHomepageList(group, dismissCallback = {
+                    bottomSheetDialog = null
+                }, expandCallback = { name -> searchViewModel.expandAndReturn(name) })
+            },
+        )
+        val recycler = binding.searchMasterRecycler
+        val layoutManager = GridLayoutManager(ctx, 1)
+        layoutManager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+            override fun getSpanSize(position: Int): Int =
+                if (results.isFullSpan(position)) layoutManager.spanCount else 1
+        }
+        recycler.layoutManager = layoutManager
+        recycler.itemAnimator = null
+        recycler.clipToPadding = false
+        recycler.adapter = results
+
+        val toggle = binding.root.findViewWithTag<ImageView>("nk_search_view_toggle")
+        fun applyMode(list: Boolean) {
+            val columns = ctx.getSpanCount()
+            results.setMode(list, columns)
+            layoutManager.spanCount = if (list) 1 else columns
+            val side = if (list) 0 else (11 * density).toInt()
+            recycler.updatePadding(left = side, right = side, bottom = (24 * density).toInt())
+            toggle?.setImageResource(
+                if (list) R.drawable.baseline_grid_view_24 else R.drawable.baseline_list_alt_24
+            )
+            toggle?.contentDescription =
+                ctx.getString(if (list) R.string.nk_view_grid else R.string.nk_view_list)
+        }
+        applyMode(!prefs.getBoolean(NK_SEARCH_GRID_KEY, false))
+        toggle?.setOnClickListener {
+            val list = !results.listMode
+            prefs.edit().putBoolean(NK_SEARCH_GRID_KEY, !list).apply()
+            applyMode(list)
+        }
+
+        // Recent searches: "Bersihkan" asks first, like the old list footer
+        binding.root.findViewWithTag<View>("nk_search_recent_clear")?.setOnClickListener {
+            nkHistoryCallback?.invoke(SearchHistoryCallback(null, SEARCH_HISTORY_CLEAR))
+        }
+
+        // "Populer di [sumber]": numbered rows
+        binding.root.findViewWithTag<RecyclerView>("nk_search_popular_list")?.apply {
+            this.layoutManager = LinearLayoutManager(ctx)
+            itemAnimator = null
+            adapter = NkRailPageAdapter(false) { callback ->
+                SearchHelper.handleSearchClickCallback(callback)
+            }.apply { listMode = true }
+        }
+        observe(homeViewModel.page) { nkUpdatePopular() }
+        observe(homeViewModel.apiName) { nkUpdatePopular() }
+
+        nkShowEmptyState(binding.mainSearch.query.isNullOrBlank())
+    }
+
+    private fun nkShowEmptyState(show: Boolean) {
+        val b = binding ?: return
+        b.searchHistoryRecycler.isVisible = false
+        b.root.findViewWithTag<View>("nk_search_empty")?.isVisible = show
+        b.root.findViewWithTag<View>("nk_search_results_bar")?.isVisible = !show && nkAdvancedSearch
+    }
+
+    private fun nkUpdateSummary() {
+        val b = binding ?: return
+        val results = b.searchMasterRecycler.adapter as? NkSearchResultsAdapter ?: return
+        b.root.findViewWithTag<TextView>("nk_search_results_label")?.text =
+            getString(R.string.nk_search_summary, results.totalResults, results.sourceCount)
+    }
+
+    private fun nkUpdateRecent(list: List<SearchHistoryItem>) {
+        val b = binding ?: return
+        val group = b.root.findViewWithTag<ChipGroup>("nk_search_recent_chips") ?: return
+        group.removeAllViews()
+        val inflater = LayoutInflater.from(group.context)
+        list.take(NK_RECENT_MAX).forEach { item ->
+            val chip = inflater.inflate(R.layout.nk_search_recent_chip, group, false) as Chip
+            chip.text = item.searchText
+            chip.setOnClickListener {
+                nkHistoryCallback?.invoke(SearchHistoryCallback(item, SEARCH_HISTORY_OPEN))
+            }
+            chip.setOnCloseIconClickListener {
+                nkHistoryCallback?.invoke(SearchHistoryCallback(item, SEARCH_HISTORY_REMOVE))
+            }
+            group.addView(chip)
+        }
+        val hasAny = list.isNotEmpty()
+        group.isVisible = hasAny
+        b.root.findViewWithTag<View>("nk_search_recent_bar")?.isVisible = hasAny
+    }
+
+    private fun nkUpdatePopular() {
+        val b = binding ?: return
+        val label = b.root.findViewWithTag<TextView>("nk_search_popular_label")
+        val listView = b.root.findViewWithTag<RecyclerView>("nk_search_popular_list") ?: return
+        val adapter = listView.adapter as? NkRailPageAdapter ?: return
+        val lists = (homeViewModel.page.value as? Resource.Success)?.value?.values
+            ?.map { it.list }?.filter { it.list.isNotEmpty() }.orEmpty()
+        val chosen = lists.firstOrNull { NkRankTextView.isRankedList(it.name) } ?: lists.firstOrNull()
+        label?.isVisible = chosen != null
+        listView.isVisible = chosen != null
+        if (chosen == null) {
+            adapter.submitList(emptyList())
+            return
+        }
+        val source = homeViewModel.apiName.value?.takeIf { it.isNotBlank() }
+        val ranked = NkRankTextView.isRankedList(chosen.name)
+        // "Populer di Otakudesu" for a popular / top list, otherwise "Episode Terbaru · Otakudesu"
+        label?.text = if (ranked && source != null) {
+            getString(R.string.nk_popular_in, source)
+        } else {
+            listOfNotNull(chosen.name, source).joinToString(" · ")
+        }
+        adapter.submitList(chosen.list.take(NK_POPULAR_MAX).mapIndexed { i, card ->
+            NkRailPageAdapter.Row.Card(
+                card,
+                if (ranked) i + 1 else 0,
+                nkStates[NkRailPage.keyOf(card.url)]
+            )
+        })
+    }
+
+    private fun nkReloadStates() {
+        if (!isLayout(PHONE)) return
+        val ctx = context ?: return
+        ioSafe {
+            val states = NkRailPage.loadStates(ctx)
+            main {
+                nkStates = states
+                (binding?.searchMasterRecycler?.adapter as? NkSearchResultsAdapter)?.setStates(states)
+                nkUpdatePopular()
+            }
+        }
     }
 }

@@ -1,33 +1,34 @@
-name: ⭐ Feature request
-description: Suggest a feature to improve the app
+name: Usul fitur
+description: Usulkan fitur baru atau perbaikan untuk aplikasi
 labels: [enhancement]
 body:
-
   - type: textarea
-    id: feature-description
+    id: problem
     attributes:
-      label: Describe your suggested feature
-      description: How can an existing source be improved?
-      placeholder: |
-        Example:
-          "It should work like this..."
+      label: Masalah yang ingin diselesaikan
+      description: Ceritakan situasinya, bukan hanya solusinya.
+      placeholder: Saya sering scroll jauh di beranda dan capek kalau harus balik ke atas.
     validations:
       required: true
 
   - type: textarea
+    id: idea
+    attributes:
+      label: Ide solusi
+      placeholder: Tap tombol Beranda lagi untuk langsung kembali ke atas.
+
+  - type: textarea
     id: other-details
     attributes:
-      label: Other details
-      placeholder: |
-        Additional details and attachments.
+      label: Lainnya
+      description: Contoh dari aplikasi lain, gambar, atau informasi tambahan.
 
   - type: checkboxes
     id: acknowledgements
     attributes:
-      label: Acknowledgements
-      description: Your issue will be closed if you haven't done these steps.
+      label: Sebelum mengirim
       options:
-        - label: My suggestion is **NOT** about adding a new provider
+        - label: Usulan ini **bukan** permintaan situs sumber baru (itu masuk ke [repo ekstensi](https://github.com/ExtremeBoyGG/nonton-indo/issues)).
           required: true
-        - label: I have searched the existing issues and this is a new ticket, **NOT** a duplicate or related to another open issue.
+        - label: Saya sudah mencari di Issues dan belum ada usulan yang sama.
           required: true

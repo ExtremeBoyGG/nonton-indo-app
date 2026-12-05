@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Small Nonton Indo mark: red/white screen with play triangle -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="22dp" android:height="18dp" android:viewportWidth="22" android:viewportHeight="18">
+    <path android:fillColor="#FF4D5E" android:pathData="M5,0H17A5,5 0,0 1,22 5V9H0V5A5,5 0,0 1,5 0Z" />
+    <path android:fillColor="#F5F5FA" android:pathData="M0,9H22V13A5,5 0,0 1,17 18H5A5,5 0,0 1,0 13Z" />
+    <path android:fillColor="#0D0B1E" android:pathData="M9,5.5V12.5L14.5,9Z" />
+</vector>

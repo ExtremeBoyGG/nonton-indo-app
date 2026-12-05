@@ -11,8 +11,9 @@
     android:foreground="@drawable/outline_drawable"
     android:focusable="true"
     android:nextFocusRight="@id/download_button"
-    app:cardBackgroundColor="?attr/boxItemBackground"
-    app:cardCornerRadius="@dimen/rounded_image_radius">
+    app:cardBackgroundColor="@color/nk_surface"
+    app:cardElevation="0dp"
+    app:cardCornerRadius="12dp">
 
 <!--    <androidx.core.widget.ContentLoadingProgressBar-->
 <!--        android:id="@+id/download_header_episode_progress"-->
@@ -73,7 +74,7 @@
                 android:id="@+id/download_header_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="?attr/textColor"
+                android:textColor="@color/nk_text"
                 android:textStyle="bold"
                 tools:text="Perfect Run" />
 
@@ -81,7 +82,7 @@
                 android:id="@+id/download_header_info"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="?attr/grayTextColor"
+                android:textColor="@color/nk_text_3"
                 tools:text="1 episode | 285MB" />
         </LinearLayout>
 

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nonton Indo: top of the endless home feed - "Jelajahi Kuramanime", the section it comes
+     from, and a grid / list switch -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingTop="24dp"
+    android:paddingEnd="8dp"
+    android:paddingBottom="10dp">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/nk_feed_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="@font/plus_jakarta_extrabold"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@color/nk_text"
+            android:textSize="18sp"
+            tools:text="Jelajahi Kuramanime" />
+
+        <TextView
+            android:id="@+id/nk_feed_sub"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/plus_jakarta_sans"
+            android:maxLines="1"
+            android:textColor="@color/nk_text_3"
+            android:textSize="12sp"
+            tools:text="Episode terbaru · judul baru terus dimuat" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/nk_feed_grid_btn"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/nk_view_grid"
+        android:padding="9dp"
+        android:src="@drawable/baseline_grid_view_24"
+        app:tint="@color/nk_text" />
+
+    <ImageView
+        android:id="@+id/nk_feed_list_btn"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/nk_view_list"
+        android:padding="9dp"
+        android:src="@drawable/baseline_list_alt_24"
+        app:tint="@color/nk_text_3" />
+</LinearLayout>

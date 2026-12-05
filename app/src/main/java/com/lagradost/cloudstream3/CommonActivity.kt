@@ -326,7 +326,7 @@ object CommonActivity {
     fun updateTheme(act: Activity) {
         val settingsManager = PreferenceManager.getDefaultSharedPreferences(act)
         if (settingsManager
-                .getString(act.getString(R.string.app_theme_key), "AmoledLight") == "System"
+                .getString(act.getString(R.string.app_theme_key), "Black") == "System"
             && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
         ) {
             loadThemes(act)
@@ -349,12 +349,21 @@ object CommonActivity {
     fun loadThemes(act: Activity?) {
         if (act == null) return
         val settingsManager = PreferenceManager.getDefaultSharedPreferences(act)
+        // Nonton Indo: installs made before the Nonton Indo theme existed were saved as pure black
+        if (!settingsManager.getBoolean("nontonku_theme_migrated", false)) {
+            settingsManager.edit()
+                .putString(act.getString(R.string.app_theme_key), "Black")
+                .putBoolean("nontonku_theme_migrated", true)
+                .apply()
+        }
 
         val currentTheme =
-            when (settingsManager.getString(act.getString(R.string.app_theme_key), "AmoledLight")) {
-                "System" -> mapSystemTheme(act)
+            when (settingsManager.getString(act.getString(R.string.app_theme_key), "Black")) {
+                // Nonton Indo: the UI is built for dark backgrounds, light themes put dark text on
+                // dark cards. "System" and "Light" (e.g. from an old backup) stay dark.
+                "System" -> R.style.AppTheme
                 "Black" -> R.style.AppTheme
-                "Light" -> R.style.LightMode
+                "Light" -> R.style.AppTheme
                 "Amoled" -> R.style.AmoledMode
                 "AmoledLight" -> R.style.AmoledModeLight
                 "Monet" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)

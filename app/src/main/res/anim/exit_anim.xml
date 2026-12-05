@@ -1,19 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<set xmlns:android="http://schemas.android.com/apk/res/android">
+<!-- Nonton Indo: smooth fade-through, the old page leaves faster than the new one arrives -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/fast_out_linear_in"
+    android:shareInterpolator="true">
     <scale
-            android:interpolator="@android:anim/linear_interpolator"
-            android:duration="@integer/config_navAnimTime"
-            android:fromXScale="1.0"
-            android:toXScale="0.9"
-            android:fromYScale="1.0"
-            android:toYScale="0.9"
-            android:pivotX="50%"
-            android:pivotY="50%"
-    >
-    </scale>
+        android:duration="@integer/config_navAnimTime"
+        android:fromXScale="1.0"
+        android:fromYScale="1.0"
+        android:pivotX="50%"
+        android:pivotY="50%"
+        android:toXScale="0.97"
+        android:toYScale="0.97" />
     <alpha
-            android:interpolator="@android:anim/linear_interpolator"
-            android:duration="@integer/config_navAnimTime"
-            android:fromAlpha="1.0"
-            android:toAlpha="0.0"/>
+        android:duration="200"
+        android:fromAlpha="1.0"
+        android:toAlpha="0.0" />
 </set>

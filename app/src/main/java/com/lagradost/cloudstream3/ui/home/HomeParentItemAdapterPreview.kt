@@ -49,8 +49,12 @@ import com.lagradost.cloudstream3.ui.search.SEARCH_ACTION_SHOW_METADATA
 import com.lagradost.cloudstream3.ui.search.SearchClickCallback
 import com.lagradost.cloudstream3.ui.settings.Globals.EMULATOR
 import com.lagradost.cloudstream3.ui.settings.Globals.TV
+import com.lagradost.cloudstream3.ui.settings.Globals.PHONE
 import com.lagradost.cloudstream3.ui.settings.Globals.isLayout
 import com.lagradost.cloudstream3.utils.AppContextUtils.html
+import com.lagradost.cloudstream3.utils.AppContextUtils.isCastApiAvailable
+import com.google.android.gms.cast.framework.CastButtonFactory
+import com.google.android.gms.cast.framework.CastContext
 import com.lagradost.cloudstream3.utils.AppContextUtils.setDefaultFocus
 import com.lagradost.cloudstream3.utils.DataStoreHelper
 import com.lagradost.cloudstream3.utils.ImageLoader.loadImage
@@ -61,6 +65,9 @@ import com.lagradost.cloudstream3.utils.UIHelper.fixPaddingStatusbarView
 import com.lagradost.cloudstream3.utils.UIHelper.populateChips
 import androidx.core.graphics.toColorInt
 import com.lagradost.cloudstream3.ui.setRecycledViewPool
+import com.lagradost.cloudstream3.ui.home.HomeFragment.Companion.getDisplayName
+import com.lagradost.cloudstream3.ui.home.HomeFragment.Companion.selectHomepage
+import com.lagradost.cloudstream3.ui.APIRepository.Companion.noneApi
 
 class HomeParentItemAdapterPreview(
     private val viewModel: HomeViewModel,
@@ -73,8 +80,15 @@ class HomeParentItemAdapterPreview(
         viewModel.popup(it)
     }, expandCallback = {
         viewModel.expand(it)
+    }, endCallback = { view ->
+        view.context.selectHomepage(viewModel.apiName.value) { api ->
+            viewModel.loadAndCancel(api, forceReload = true, fromUI = true)
+        }
     }) {
     override val headers = 1
+
+    // Nonton Indo: spotlight / ranked / wide rails between the poster rails (phone only)
+    override val nkVariedRails: Boolean = isLayout(PHONE)
     override fun onCreateHeader(parent: ViewGroup): ViewHolderState<Bundle> {
         val inflater = LayoutInflater.from(parent.context)
         val binding = if (isLayout(TV or EMULATOR)) FragmentHomeHeadTvBinding.inflate(
@@ -156,11 +170,36 @@ class HomeParentItemAdapterPreview(
             }
         }
 
-        val previewAdapter = HomeScrollAdapter { view, position, item ->
-            viewModel.click(
-                LoadClickCallback(0, view, position, item)
-            )
-        }
+        val previewAdapter: HomeScrollAdapter = HomeScrollAdapter(
+            callback = { view, position, item ->
+                viewModel.click(
+                    LoadClickCallback(0, view, position, item)
+                )
+            },
+            colorCallback = { item, color ->
+                // Only recolor when the item is the one on screen
+                val current = previewAdapter.getItemOrNull(previewViewpager.currentItem)
+                if (current == item) ambientPainter?.animateTo(color)
+            }
+        )
+
+        // Nonton Indo: ambient background behind the hero, header and first rails
+        private val ambientPainter: NkAmbient.Painter? =
+            (binding as? FragmentHomeHeadBinding)?.let { head ->
+                val ink = ContextCompat.getColor(head.root.context, R.color.nk_ink)
+                NkAmbient.Painter(
+                    targets = listOf(
+                        head.homeHeader to { c: Int -> intArrayOf(c, c, ink) },
+                        head.homeHeroScrim to { c: Int ->
+                            intArrayOf(NkAmbient.withAlpha(c, 0), NkAmbient.withAlpha(c, 200), c)
+                        }
+                    ),
+                    initial = ContextCompat.getColor(head.root.context, R.color.nk_ambient_default)
+                )
+            }
+
+        private val heroIndicator: HeroIndicatorView? =
+            (binding as? FragmentHomeHeadBinding)?.homeHeroIndicator
 
         private val resumeAdapter = ResumeItemAdapter(
             nextFocusUp = itemView.nextFocusUpId,
@@ -412,6 +451,9 @@ class HomeParentItemAdapterPreview(
             }
             (binding as? FragmentHomeHeadBinding)?.apply {
                 //homePreviewImage.setImage(item.posterUrl, item.posterHeaders)
+                NkAmbient.cached(item.backgroundPosterUrl ?: item.posterUrl)?.let {
+                    ambientPainter?.animateTo(it)
+                }
 
                 homePreviewPlay.setOnClickListener { view ->
                     viewModel.click(
@@ -434,16 +476,9 @@ class HomeParentItemAdapterPreview(
                 val id = item.getId()
                 val watchType =
                     DataStoreHelper.getResultWatchState(id)
-                homePreviewBookmark.setText(watchType.stringRes)
-                homePreviewBookmark.setCompoundDrawablesWithIntrinsicBounds(
-                    null,
-                    ContextCompat.getDrawable(
-                        homePreviewBookmark.context,
-                        watchType.iconRes
-                    ),
-                    null,
-                    null
-                )
+                homePreviewBookmark.setImageResource(watchType.iconRes)
+                homePreviewBookmark.contentDescription =
+                    homePreviewBookmark.context.getString(watchType.stringRes)
 
                 homePreviewBookmark.setOnClickListener { fab ->
                     fab.context.getActivity()?.showBottomDialog(
@@ -463,16 +498,9 @@ class HomeParentItemAdapterPreview(
                         ) { statusChanged: Boolean ->
                             if (!statusChanged) return@updateWatchStatus
 
-                            homePreviewBookmark.setCompoundDrawablesWithIntrinsicBounds(
-                                null,
-                                ContextCompat.getDrawable(
-                                    homePreviewBookmark.context,
-                                    newValue.iconRes
-                                ),
-                                null,
-                                null
-                            )
-                            homePreviewBookmark.setText(newValue.stringRes)
+                            homePreviewBookmark.setImageResource(newValue.iconRes)
+                            homePreviewBookmark.contentDescription =
+                                homePreviewBookmark.context.getString(newValue.stringRes)
                         }
                     }
                 }
@@ -489,11 +517,20 @@ class HomeParentItemAdapterPreview(
                         }
                     }
                     val item = previewAdapter.getItemOrNull(position) ?: return
+                    heroIndicator?.setActive(position)
                     onSelect(item, position)
+                }
+
+                override fun onPageScrollStateChanged(state: Int) {
+                    when (state) {
+                        ViewPager2.SCROLL_STATE_DRAGGING -> heroIndicator?.pause()
+                        ViewPager2.SCROLL_STATE_IDLE -> heroIndicator?.resume()
+                    }
                 }
             }
 
         fun onViewDetachedFromWindow() {
+            heroIndicator?.stop()
             previewViewpager.unregisterOnPageChangeCallback(previewCallback)
         }
 
@@ -529,7 +566,10 @@ class HomeParentItemAdapterPreview(
 
             fixPaddingStatusbarMargin(topPadding)
 
-            for ((chip, watch) in toggleList) {
+            // Nonton Indo: phones show every bookmark status at once (Daftarku) with a tag on
+            // each poster, so the hidden status chips never narrow it to one status
+            bookmarkAdapter.showWatchStatus = binding is FragmentHomeHeadBinding
+            if (binding !is FragmentHomeHeadBinding) for ((chip, watch) in toggleList) {
                 chip.isChecked = false
                 chip.setOnCheckedChangeListener { _, isChecked ->
                     if (isChecked) {
@@ -550,8 +590,10 @@ class HomeParentItemAdapterPreview(
                 alternateHeadProfilePic?.loadImage(currentAccount?.image)
             }
 
+            // Nonton Indo: Settings left the bottom bar, the avatar on Home opens it instead.
+            // Same nav options as a bottom-bar tab so Beranda/back keep working.
             headProfilePicCard?.setOnClickListener {
-                activity?.showAccountSelectLinear()
+                NkNav.openSettings(activity)
             }
 
             fun showAccountEditBox(context: Context): Boolean {
@@ -577,7 +619,9 @@ class HomeParentItemAdapterPreview(
                 showAccountEditBox(it.context)
             }
             headProfilePicCard?.setOnLongClickListener {
-                showAccountEditBox(it.context)
+                // Nonton Indo: long-press switches profile (the switcher has its own edit mode)
+                activity?.showAccountSelectLinear()
+                true
             }
 
             alternateHeadProfilePicCard?.setOnClickListener {
@@ -640,6 +684,39 @@ class HomeParentItemAdapterPreview(
             }
 
             (binding as? FragmentHomeHeadBinding)?.apply {
+                homeHeroIndicator.onFinished = {
+                    val count = previewAdapter.itemCount
+                    if (count > 1) {
+                        previewViewpager.setCurrentItem(
+                            (previewViewpager.currentItem + 1) % count,
+                            true
+                        )
+                    }
+                }
+                homeNkSearchButton.setOnClickListener {
+                    // Opens the search page
+                    viewModel.queryTextSubmit("")
+                }
+                // Nonton Indo: cast next to search (same setup as the details page)
+                activity?.let { act ->
+                    if (act.isCastApiAvailable()) {
+                        try {
+                            CastButtonFactory.setUpMediaRouteButton(act, homeNkCast)
+                            CastContext.getSharedInstance(act.applicationContext) {
+                                it.run()
+                            }.addOnCompleteListener {
+                                homeNkCast.isVisible = it.isSuccessful
+                            }
+                        } catch (e: Exception) {
+                            logError(e)
+                        }
+                    }
+                }
+                homeNkSourceChip.setOnClickListener { view ->
+                    view.context.selectHomepage(viewModel.apiName.value) { api ->
+                        viewModel.loadAndCancel(api, forceReload = true, fromUI = true)
+                    }
+                }
                 homeSearch.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
                     override fun onQueryTextSubmit(query: String): Boolean {
                         viewModel.queryTextSubmit(query)
@@ -667,8 +744,13 @@ class HomeParentItemAdapterPreview(
                 is Resource.Success -> {
                     homePreviewShimmer?.stopShimmer()
                     homePreviewShimmer?.isGone = true
-                    previewAdapter.submitList(preview.value.second)
+                    // Nonton Indo: re-run the page transformer once the new pages are laid out,
+                    // otherwise the first hero can keep a stale half-page offset
+                    previewAdapter.submitList(preview.value.second) {
+                        previewViewpager.post { previewViewpager.requestTransform() }
+                    }
                     previewAdapter.hasMoreItems = preview.value.first
+                    heroIndicator?.setCount(preview.value.second.size)
                     /*if (!.setItems(
                             preview.value.second,
                             preview.value.first
@@ -694,11 +776,14 @@ class HomeParentItemAdapterPreview(
                     val currentPos = previewViewpager.currentItem
                     val item = preview.value.second.getOrNull(currentPos)
                     if (item != null) {
+                        heroIndicator?.setActive(currentPos)
                         onSelect(item, currentPos)
                     }
                 }
 
                 is Resource.Loading -> {
+                    heroIndicator?.stop()
+                    heroIndicator?.setCount(0)
                     previewViewpager.isGone = true
                     previewViewpagerText.isGone = true
                     homePreviewShimmer?.isVisible = true
@@ -706,6 +791,8 @@ class HomeParentItemAdapterPreview(
                 }
 
                 else -> {
+                    heroIndicator?.stop()
+                    heroIndicator?.setCount(0)
                     homePreviewShimmer?.stopShimmer()
                     homePreviewShimmer?.isGone = true
                     previewAdapter.submitList(listOf())
@@ -734,6 +821,11 @@ class HomeParentItemAdapterPreview(
                     ?: (binding as? FragmentHomeHeadTvBinding)?.homeWatchParentItemTitle
 
                 title?.setOnClickListener {
+                    // Nonton Indo: the full list lives in the History tab now
+                    if (binding is FragmentHomeHeadBinding) {
+                        NkNav.selectTab(activity, R.id.navigation_history)
+                        return@setOnClickListener
+                    }
                     viewModel.popup(
                         HomeViewModel.ExpandableHomepageList(
                             HomePageList(
@@ -752,7 +844,8 @@ class HomeParentItemAdapterPreview(
 
         private fun updateBookmarks(data: Pair<Boolean, List<SearchResponse>>) {
             val (visible, list) = data
-            bookmarkHolder.isVisible = visible
+            bookmarkHolder.isVisible =
+                visible && (binding !is FragmentHomeHeadBinding || list.isNotEmpty())
             bookmarkAdapter.submitList(list)
 
             if (
@@ -764,6 +857,11 @@ class HomeParentItemAdapterPreview(
                     ?: (binding as? FragmentHomeHeadTvBinding)?.homeBookmarkParentItemTitle
 
                 title?.setOnClickListener {
+                    // Nonton Indo: bookmarks are browsed in the Library tab
+                    if (binding is FragmentHomeHeadBinding) {
+                        NkNav.selectTab(activity, R.id.navigation_library)
+                        return@setOnClickListener
+                    }
                     val items = toggleList.map { it.first }.filter { it.isChecked }
                     if (items.isEmpty()) return@setOnClickListener // we don't want to show an empty dialog
                     val textSum = items
@@ -787,6 +885,14 @@ class HomeParentItemAdapterPreview(
         fun onViewAttachedToWindow() {
             previewViewpager.registerOnPageChangeCallback(previewCallback)
 
+            // Nonton Indo: after a fast fling the header can come back before the observers
+            // below re-deliver, leaving the watch/bookmark rows empty. Paint the current
+            // values right away and force the nested lists to lay out again.
+            viewModel.resumeWatching.value?.let { updateResume(it) }
+            viewModel.bookmarks.value?.let { updateBookmarks(it) }
+            resumeRecyclerView.requestLayout()
+            bookmarkRecyclerView.requestLayout()
+
             previewViewpager.apply {
                 observe(viewModel.preview) {
                     updatePreview(it)
@@ -797,6 +903,27 @@ class HomeParentItemAdapterPreview(
                         binding.homePreviewReloadProvider.isGone = (name == noneApi.name)
                     }
                 }*/
+                (binding as? FragmentHomeHeadBinding)?.let { head ->
+                    observe(viewModel.apiName) { name ->
+                        head.homeNkSourceChip.text =
+                            head.root.context.getDisplayName(name) ?: name
+                        // The chip strip replaces the dropdown chip
+                        head.homeNkSourceChip.isGone = true
+                        NkSourceChips.populate(
+                            scroll = head.homeNkSourceScroll,
+                            strip = head.homeNkSourceStrip,
+                            currentName = name,
+                            onPick = { api ->
+                                viewModel.loadAndCancel(api, forceReload = true, fromUI = true)
+                            },
+                            onMore = { view ->
+                                view.context.selectHomepage(viewModel.apiName.value) { api ->
+                                    viewModel.loadAndCancel(api, forceReload = true, fromUI = true)
+                                }
+                            }
+                        )
+                    }
+                }
                 observe(viewModel.resumeWatching) {
                     updateResume(it)
                 }
@@ -804,6 +931,13 @@ class HomeParentItemAdapterPreview(
                     updateBookmarks(it)
                 }
                 observe(viewModel.availableWatchStatusTypes) { (checked, visible) ->
+                    if (binding is FragmentHomeHeadBinding) {
+                        // Nonton Indo: Daftarku loads every status that has titles
+                        if (visible.isNotEmpty() && checked != visible) {
+                            viewModel.loadStoredData(visible.toSet())
+                        }
+                        return@observe
+                    }
                     for ((chip, watch) in toggleList) {
                         chip.apply {
                             isVisible = visible.contains(watch)

@@ -27,8 +27,8 @@
     <string name="new_update_format" formatted="true">New update found!\n%1$s -&gt; %2$s</string>
     <string name="filler" formatted="true">Filler</string>
     <string name="duration_format" formatted="true">%d min</string>
-    <string name="app_name">CloudStream</string>
-    <string name="play_with_app_name">Play with CloudStream</string>
+    <string name="app_name">Nonton Indo</string>
+    <string name="play_with_app_name">Play with Nonton Indo</string>
     <string name="title_home">Home</string>
     <string name="title_search">Search</string>
     <string name="title_downloads">Downloads</string>
@@ -531,13 +531,13 @@
     <string name="plugins_disabled" formatted="true">Disabled: %d</string>
     <string name="plugins_not_downloaded" formatted="true">Not downloaded: %d</string>
     <string name="plugins_updated" formatted="true">Updated %d plugins</string>
-    <string name="blank_repo_message">CloudStream has no sites installed by default. You need to install the sites from repositories.
+    <string name="blank_repo_message">Nonton Indo has no sites installed by default. You need to install the sites from repositories.
 \n
 \nJoin our Discord or search online.</string>
     <string name="view_public_repositories_button">View community repositories</string>
     <string name="view_public_repositories_button_short">Public list</string>
     <string name="uppercase_all_subtitles">Uppercase all subtitles</string>
-    <string name="download_all_plugins_from_repo">Warning: CloudStream does not take any responsibility for using third-party extensions and does not provide any support for them!</string>
+    <string name="download_all_plugins_from_repo">Warning: Nonton Indo does not take any responsibility for using third-party extensions and does not provide any support for them!</string>
     <string name="single_plugin_disabled" formatted="true">%s (Disabled)</string>
     <string name="tracks">Tracks</string>
     <string name="compressor">Compressor</string>
@@ -602,11 +602,11 @@
     <string name="open_downloaded_repo">Open repository</string>
     <string name="battery_dialog_title">Disable Battery optimization</string>
     <string name="battery_dialog_message">To ensure uninterrupted downloads and notifications for subscribed
-        TV shows, CloudStream needs permission to run in background. By pressing "OK", you\'ll be shown a request dialog.
+        TV shows, Nonton Indo needs permission to run in background. By pressing "OK", you\'ll be shown a request dialog.
         Please press \'Allow\'.\n\nPlease note, this permission does not mean CS3 will drain your battery. It will only operate in the background when necessary, such as
         when receiving notifications or downloading videos from official extensions.</string>
     <string name="app_unrestricted_toast">App battery usage is already set to unrestricted</string>
-    <string name="app_info_intent_error">Unable to open CloudStream\'s App info.</string>
+    <string name="app_info_intent_error">Unable to open Nonton Indo\'s App info.</string>
     <string name="update_notification_downloading">Downloading app update…</string>
     <string name="update_notification_installing">Installing app update…</string>
     <string name="update_notification_failed">Could not install the new version of the app</string>
@@ -716,13 +716,13 @@
     <string name="favorite">Favorite</string>
     <string name="unfavorite">Unfavorite</string>
     <!-- For Biometrics -->
-    <string name="biometric_authentication_title">Unlock CloudStream</string>
+    <string name="biometric_authentication_title">Unlock Nonton Indo</string>
     <string name="biometric_setting">Lock with Biometrics</string>
     <string name="password_pin_authentication_title">Password/PIN Authentication</string>
     <string name="biometric_unsupported">Biometric authentication is not supported on this device</string>
     <string name="biometric_setting_summary">Unlock the app with Fingerprint, Face ID, PIN, Pattern and Password.</string>
     <string name="biometric_prompt_description">After a few failed attempts, the prompt will close. Simply restart the app to try again.</string>
-    <string name="biometric_warning">Your CloudStream data has been backed up now. Although the possibility of this is very low, all devices can behave differently. In the rare case, that you get locked out from accessing the app, clear the app data completely and restore from a backup. We are very sorry for any inconvenience arising from this.</string>
+    <string name="biometric_warning">Your Nonton Indo data has been backed up now. Although the possibility of this is very low, all devices can behave differently. In the rare case, that you get locked out from accessing the app, clear the app data completely and restore from a backup. We are very sorry for any inconvenience arising from this.</string>
     <string name="reset_btn">Reset</string>
     <string name="cs3wiki">CloudStream Wiki</string>
     <string name="device_pin_url_message">Visit <b>%s</b> on your smartphone or computer and enter the above code</string>
@@ -825,4 +825,117 @@
     <string name="installed_plugins">Installed plugins</string>
     <string name="tunneled_playback">Tunneled playback</string>
     <string name="tunneled_playback_desc">Tunneled playback may improve stuttering on 4k videos, but may also cause playback issues on unsupported devices</string>
+
+    <!-- Nonton Indo -->
+    <string name="nk_type_movie">Movie</string>
+    <string name="nk_type_series">Series</string>
+    <string name="nk_type_anime">Anime</string>
+    <string name="nk_type_drama">Drama</string>
+    <string name="nk_type_cartoon">Cartoon</string>
+    <string name="nk_type_documentary">Documentary</string>
+    <string name="nk_type_live">Live</string>
+    <string name="nk_change_source">Change source</string>
+    <string name="nk_see_all">See all</string>
+    <string name="nk_continue_episode">Continue %s</string>
+    <string name="nk_time_left">%d min left</string>
+    <string name="nk_play">Play</string>
+    <string name="nk_my_list">My list</string>
+    <string name="nk_follow">Follow</string>
+    <string name="nk_episodes_tab">Episodes</string>
+    <string name="nk_similar_tab">More like this</string>
+    <string name="nk_next">Next</string>
+    <string name="nk_now_watching">Watching · %d min left</string>
+    <string name="nk_watched">Watched</string>
+    <string name="nk_switch_profile">Switch profile</string>
+    <string name="nk_settings_watching">Watching</string>
+    <string name="nk_settings_app">App</string>
+    <string name="nk_settings_account">Account</string>
+    <string name="nk_settings_about">About</string>
+    <string name="nk_based_on">Based on CloudStream · GPL-3.0</string>
+    <string name="nk_choose_source">Choose source</string>
+    <string name="nk_recent_searches">Recent searches</string>
+    <string name="nk_history_today">Today</string>
+    <string name="nk_history_yesterday">Yesterday</string>
+    <string name="nk_history_this_week">This week</string>
+    <string name="nk_history_older">Earlier</string>
+    <string name="nk_filter_all">All</string>
+    <string name="nk_filter_unfinished">In progress</string>
+    <string name="nk_filter_finished">Finished</string>
+    <string name="nk_filter_movies">Movies</string>
+    <string name="nk_history_empty">Nothing watched yet. Titles you play will show up here.</string>
+    <string name="nk_history_empty_filtered">Nothing matches this filter.</string>
+    <string name="nk_history_clear_title">Clear watch history?</string>
+    <string name="nk_history_clear_msg">Only this list is cleared, your progress stays saved.</string>
+    <string name="nk_history_removed">Removed from history</string>
+    <string name="nk_undo">Undo</string>
+    <string name="nk_history_search_hint">Search history</string>
+    <string name="nk_min_left">%d min left</string>
+    <string name="nk_finished">Finished</string>
+    <string name="nk_up_next">Up next</string>
+    <string name="nk_movie">Movie</string>
+    <string name="nk_ago_just_now">Just now</string>
+    <string name="nk_ago_minutes">%d min ago</string>
+    <string name="nk_ago_hours">%d h ago</string>
+    <string name="nk_ago_days">%d d ago</string>
+    <string name="nk_end_title">You\'ve reached the bottom</string>
+    <string name="nk_end_sub">Try another source for something new to watch</string>
+    <string name="nk_spotlight">Spotlight</string>
+    <string name="nk_watch_now">Watch</string>
+    <string name="nk_search_in_rail">Search this shelf</string>
+    <string name="nk_sort_source">Source order</string>
+    <string name="nk_sort_az">A–Z</string>
+    <string name="nk_sort_unwatched">Not watched</string>
+    <string name="nk_n_titles">%s titles</string>
+    <string name="nk_rail_empty">No matching titles</string>
+    <string name="nk_view_list">List view</string>
+    <string name="nk_view_grid">Grid view</string>
+    <string name="nk_in_my_list">In My List</string>
+    <string name="nk_eps_count">%d eps</string>
+    <string name="nk_n_results">%s results</string>
+    <string name="nk_popular_in">Popular on %s</string>
+    <string name="nk_search_summary">%1$d results · %2$d sources</string>
+    <string name="nk_status_watching">Watching</string>
+    <string name="nk_status_plan">Planned</string>
+    <string name="nk_status_hold">On hold</string>
+    <string name="nk_status_dropped">Dropped</string>
+    <string name="nk_status_completed">Done</string>
+    <string name="nk_eps_badge">Ep %d</string>
+    <string name="nk_explore">Explore %s</string>
+    <string name="nk_feed_sub">%s · more titles load as you scroll</string>
+    <string name="nk_pick_of_page">Pick from this page</string>
+    <string name="nk_page_marker">Page %1$d · %2$d titles</string>
+    <string name="nk_empty_home_title">Nothing to watch here yet</string>
+    <string name="nk_empty_home_sub">This source is empty or having trouble. Try another one.</string>
+    <string name="nk_nsfw_subtitle">18+ extensions show up in Extensions, and the Nonton Indo ones install right away</string>
+    <string name="nk_keep_scrolling">Keep scrolling</string>
+    <string name="nk_loading_more">Loading more…</string>
+    <string name="nk_view_details">Details</string>
+    <string name="nk_play_from_link">Play from link</string>
+    <string name="nk_more_actions">More</string>
+    <string name="nk_similar">Similar</string>
+    <string name="nk_overview">Overview</string>
+    <string name="nk_playback_settings">Playback settings</string>
+    <string name="nk_subs_preview_film">Film 2.39:1</string>
+    <string name="nk_subs_preview_hint">Scaled to your player screen</string>
+    <!-- Nonton Indo: app update screen -->
+    <string name="nk_update_title">App update</string>
+    <string name="nk_update_available">A new version is available</string>
+    <string name="nk_update_version" formatted="true">Version %1$s</string>
+    <string name="nk_update_meta" formatted="true">%1$s · you have %2$s</string>
+    <string name="nk_update_whats_new">What\'s new</string>
+    <string name="nk_update_no_notes">Bug fixes and improvements.</string>
+    <string name="nk_update_download_install">Download and install</string>
+    <string name="nk_update_later">Later</string>
+    <string name="nk_update_skip">Skip this version</string>
+    <string name="nk_update_downloading">Downloading…</string>
+    <string name="nk_update_progress" formatted="true">%1$s of %2$s</string>
+    <string name="nk_update_install_hint">When the download finishes, Android asks you to confirm the install. Your history and settings stay as they are.</string>
+    <string name="nk_update_checking">Checking for updates…</string>
+    <string name="nk_update_latest">Your app is up to date</string>
+    <string name="nk_update_latest_card">Latest version</string>
+    <string name="nk_update_check_failed">Couldn\'t check for updates</string>
+    <string name="nk_update_download_failed">Download failed</string>
+    <string name="nk_update_error_hint">Check your internet connection, then try again.</string>
+    <string name="nk_update_retry">Try again</string>
+    <string name="nk_update_close">Close</string>
 </resources>

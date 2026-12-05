@@ -42,8 +42,9 @@ object GithubReleases : GithubRepository {
         @JsonProperty("object") @SerialName("object") val githubObject: GithubObject,
     )
 
-    const val APK_USERNAME = "recloudstream"
-    const val APK_REPOSITORY = "cloudstream"
+    // Nonton Indo: our own releases, not the official CloudStream app (a different package)
+    const val APK_USERNAME = "ExtremeBoyGG"
+    const val APK_REPOSITORY = "nonton-indo-app"
     const val APK_PRERELEASE = "pre-release"
     const val APK_CONTENT_TYPE = "application/vnd.android.package-archive"
 
@@ -99,6 +100,7 @@ object GithubReleases : GithubRepository {
             downloadUrl = foundAsset.browserDownloadUrl,
             displayName = foundAsset.name.substringBeforeLast("."),
             changeLog = latestRelease.body,
+            size = foundAsset.size.toLong(),
             tagName = latestRelease.tagName,
             nodeId = latestRelease.nodeId
         )

@@ -42,12 +42,8 @@ class SetupFragmentLanguage : BaseFragment<FragmentSetupLanguageBinding>(
             binding.apply {
                 // Icons may crash on some weird android versions?
                 safe {
-                    val drawable = when {
-                        BuildConfig.DEBUG -> R.drawable.cloud_2_gradient_debug
-                        BuildConfig.FLAVOR == "prerelease" -> R.drawable.cloud_2_gradient_beta
-                        else -> R.drawable.cloud_2_gradient
-                    }
-                    appIconImage.setImageDrawable(ContextCompat.getDrawable(ctx, drawable))
+                    // Nonton Indo: our own logo instead of the CloudStream cloud
+                    appIconImage.setImageDrawable(ContextCompat.getDrawable(ctx, R.drawable.nk_logo_mark))
                 }
 
                 val tags = appLanguages.map { it.second }

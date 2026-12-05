@@ -17,6 +17,7 @@ import com.lagradost.cloudstream3.LiveSearchResponse
 import com.lagradost.cloudstream3.R
 import com.lagradost.cloudstream3.SearchQuality
 import com.lagradost.cloudstream3.SearchResponse
+import com.lagradost.cloudstream3.TvSeriesSearchResponse
 import com.lagradost.cloudstream3.isMovieType
 import com.lagradost.cloudstream3.syncproviders.SyncAPI
 import com.lagradost.cloudstream3.ui.settings.Globals.TV
@@ -41,6 +42,34 @@ object SearchResultBuilder {
             showCache[k] = settingsManager.getBoolean(k, showCache[k] ?: true)
         }
     }
+
+    /** Nonton Indo: label of a [SearchQuality] badge ("HD", "Cam", ...) */
+    fun qualityRes(quality: SearchQuality?): Int? = when (quality) {
+        SearchQuality.BlueRay -> R.string.quality_blueray
+        SearchQuality.Cam -> R.string.quality_cam
+        SearchQuality.CamRip -> R.string.quality_cam_rip
+        SearchQuality.DVD -> R.string.quality_dvd
+        SearchQuality.HD -> R.string.quality_hd
+        SearchQuality.HQ -> R.string.quality_hq
+        SearchQuality.HdCam -> R.string.quality_cam_hd
+        SearchQuality.Telecine -> R.string.quality_tc
+        SearchQuality.Telesync -> R.string.quality_ts
+        SearchQuality.WorkPrint -> R.string.quality_workprint
+        SearchQuality.SD -> R.string.quality_sd
+        SearchQuality.FourK -> R.string.quality_4k
+        SearchQuality.UHD -> R.string.quality_uhd
+        SearchQuality.SDR -> R.string.quality_sdr
+        SearchQuality.HDR -> R.string.quality_hdr
+        SearchQuality.WebRip -> R.string.quality_webrip
+        null -> null
+    }
+
+    /** Nonton Indo: newest episode number a card carries (the "Eps 12" badge), if any */
+    fun latestEpisode(card: SearchResponse): Int? = when (card) {
+        is AnimeSearchResponse -> card.episodes.values.maxOrNull()
+        is TvSeriesSearchResponse -> card.episodes
+        else -> null
+    }?.takeIf { it > 0 }
 
     @SuppressLint("StringFormatInvalid")
     fun bind(
@@ -86,6 +115,8 @@ object SearchResultBuilder {
         val showHd = showCache[textQuality?.context?.getString(R.string.show_hd_key)] ?: false
         val showRatingView =
             showCache[textQuality?.context?.getString(R.string.show_rating_key)] ?: false
+        // Nonton Indo: shown as "Eps 12" on the poster, so the sub/dub boxes drop that number
+        val nkEpisode = latestEpisode(card)?.takeIf { showEpisodeText && episodeText != null }
         if (card is SyncAPI.LibraryItem) {
             val ratingText = card.personalRating?.toStringNull(0.1, 10, 1)
             val showRating = !ratingText.isNullOrBlank()
@@ -104,25 +135,7 @@ object SearchResultBuilder {
 
         shadow?.isVisible = showTitle
 
-        when (card.quality) {
-            SearchQuality.BlueRay -> R.string.quality_blueray
-            SearchQuality.Cam -> R.string.quality_cam
-            SearchQuality.CamRip -> R.string.quality_cam_rip
-            SearchQuality.DVD -> R.string.quality_dvd
-            SearchQuality.HD -> R.string.quality_hd
-            SearchQuality.HQ -> R.string.quality_hq
-            SearchQuality.HdCam -> R.string.quality_cam_hd
-            SearchQuality.Telecine -> R.string.quality_tc
-            SearchQuality.Telesync -> R.string.quality_ts
-            SearchQuality.WorkPrint -> R.string.quality_workprint
-            SearchQuality.SD -> R.string.quality_sd
-            SearchQuality.FourK -> R.string.quality_4k
-            SearchQuality.UHD -> R.string.quality_uhd
-            SearchQuality.SDR -> R.string.quality_sdr
-            SearchQuality.HDR -> R.string.quality_hdr
-            SearchQuality.WebRip -> R.string.quality_webrip
-            null -> null
-        }?.let { textRes ->
+        qualityRes(card.quality)?.let { textRes ->
             textQuality?.setText(textRes)
             textQuality?.isVisible = showHd
         } ?: run {
@@ -283,7 +296,7 @@ object SearchResultBuilder {
 
                 textIsDub?.apply {
                     val dubText = context.getString(R.string.app_dubbed_text)
-                    text = if (dubEpisodes != null && dubEpisodes > 0) {
+                    text = if (dubEpisodes != null && dubEpisodes > 0 && dubEpisodes != nkEpisode) {
                         context.getString(R.string.app_dub_sub_episode_text_format)
                             .format(dubText, dubEpisodes)
                     } else {
@@ -293,13 +306,21 @@ object SearchResultBuilder {
 
                 textIsSub?.apply {
                     val subText = context.getString(R.string.app_subbed_text)
-                    text = if (subEpisodes != null && subEpisodes > 0) {
+                    text = if (subEpisodes != null && subEpisodes > 0 && subEpisodes != nkEpisode) {
                         context.getString(R.string.app_dub_sub_episode_text_format)
                             .format(subText, subEpisodes)
                     } else {
                         subText
                     }
                 }
+            }
+        }
+
+        // Nonton Indo: newest episode on every poster ("Eps 12")
+        if (nkEpisode != null && card !is DataStoreHelper.ResumeWatchingResult) {
+            episodeText?.apply {
+                text = context.getString(R.string.nk_eps_badge, nkEpisode)
+                isVisible = true
             }
         }
 

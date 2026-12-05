@@ -1,15 +1,22 @@
 package com.mihon.presentation.settings
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEachIndexed
 import com.mihon.presentation.settings.widget.PreferenceGroupHeader
@@ -56,11 +63,22 @@ fun PreferenceScreen(
                             PreferenceGroupHeader(title = preference.title)
                         }
                     }
-                    items(preference.preferenceItems) { item ->
-                        PreferenceItem(
-                            item = item,
-                            highlightKey = highlightKey,
-                        )
+                    // Nonton Indo: every group is drawn as one rounded card; each row only
+                    // rounds its own corners so the list stays lazy (and smooth)
+                    val groupItems = preference.preferenceItems
+                    val firstVisible = groupItems.indexOfFirst { it.enabled }
+                    val lastVisible = groupItems.indexOfLast { it.enabled }
+                    itemsIndexed(groupItems) { index, item ->
+                        PreferenceGroupRow(
+                            isFirst = index <= firstVisible,
+                            isLast = index >= lastVisible,
+                            showDivider = index > firstVisible && item.enabled,
+                        ) {
+                            PreferenceItem(
+                                item = item,
+                                highlightKey = highlightKey,
+                            )
+                        }
                     }
                     item {
                         if (i < items.lastIndex) {
@@ -78,6 +96,40 @@ fun PreferenceScreen(
                 }
             }
         }
+    }
+}
+
+/** Nonton Indo: one row of a grouped settings card (rounded on the outer edges only). */
+@Composable
+private fun PreferenceGroupRow(
+    isFirst: Boolean,
+    isLast: Boolean,
+    showDivider: Boolean,
+    content: @Composable () -> Unit,
+) {
+    val outer = 16.dp
+    val inner = 0.dp
+    val shape = RoundedCornerShape(
+        topStart = if (isFirst) outer else inner,
+        topEnd = if (isFirst) outer else inner,
+        bottomStart = if (isLast) outer else inner,
+        bottomEnd = if (isLast) outer else inner,
+    )
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainer),
+    ) {
+        if (showDivider) {
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                thickness = 0.5.dp,
+                color = MaterialTheme.colorScheme.surfaceVariant,
+            )
+        }
+        content()
     }
 }
 

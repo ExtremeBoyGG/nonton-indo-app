@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Nonton Indo: selected chips are a light pill, others sit on the surface -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:color="?attr/colorPrimary" android:state_checked="true"/>
-    <item android:color="?attr/primaryGrayBackground" android:state_checked="false"/>
+    <item android:color="@color/nk_text" android:state_checked="true"/>
+    <item android:color="@color/nk_surface" android:state_checked="false"/>
 </selector>

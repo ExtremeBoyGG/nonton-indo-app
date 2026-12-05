@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nonton Indo: library list chips. The selected pill is part of the tab background
+     (the TabLayout draws tab backgrounds above its indicator). 36dp pill inside a 48dp tab. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <inset
+            android:insetLeft="4dp"
+            android:insetTop="6dp"
+            android:insetRight="4dp"
+            android:insetBottom="6dp">
+            <shape android:shape="rectangle">
+                <solid android:color="@color/nk_text" />
+                <corners android:radius="100dp" />
+            </shape>
+        </inset>
+    </item>
+    <item>
+        <inset
+            android:insetLeft="4dp"
+            android:insetTop="6dp"
+            android:insetRight="4dp"
+            android:insetBottom="6dp">
+            <shape android:shape="rectangle">
+                <solid android:color="@color/nk_surface" />
+                <stroke android:width="1dp" android:color="@color/nk_line" />
+                <corners android:radius="100dp" />
+            </shape>
+        </inset>
+    </item>
+</selector>

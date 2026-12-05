@@ -7,6 +7,10 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.em
 import com.lagradost.cloudstream4.generated.resources.Res
+import com.lagradost.cloudstream4.generated.resources.plus_jakarta_bold
+import com.lagradost.cloudstream4.generated.resources.plus_jakarta_extrabold
+import com.lagradost.cloudstream4.generated.resources.plus_jakarta_medium
+import com.lagradost.cloudstream4.generated.resources.plus_jakarta_regular
 import com.lagradost.cloudstream4.generated.resources.productsans_black
 import com.lagradost.cloudstream4.generated.resources.productsans_blackitalic
 import com.lagradost.cloudstream4.generated.resources.productsans_bold
@@ -23,22 +27,22 @@ import org.jetbrains.compose.resources.Font
 
 object AppFont {
     val googleSans @Composable get() = FontFamily(
-        Font(Res.font.productsans_thin, weight = FontWeight.W100, style = FontStyle.Normal),
+        Font(Res.font.plus_jakarta_regular, weight = FontWeight.W100, style = FontStyle.Normal),
         Font(Res.font.productsans_thinitalic, weight = FontWeight.W100, style = FontStyle.Italic),
 
-        Font(Res.font.productsans_light, weight = FontWeight.W300, style = FontStyle.Normal),
+        Font(Res.font.plus_jakarta_regular, weight = FontWeight.W300, style = FontStyle.Normal),
         Font(Res.font.productsans_lightitalic, weight = FontWeight.W300, style = FontStyle.Italic),
 
-        Font(Res.font.productsans_regular, weight = FontWeight.W400, style = FontStyle.Normal),
+        Font(Res.font.plus_jakarta_regular, weight = FontWeight.W400, style = FontStyle.Normal),
         Font(Res.font.productsans_italic, weight = FontWeight.W400, style = FontStyle.Italic),
 
-        Font(Res.font.productsans_medium, weight = FontWeight.W500, style = FontStyle.Normal),
+        Font(Res.font.plus_jakarta_medium, weight = FontWeight.W500, style = FontStyle.Normal),
         Font(Res.font.productsans_mediumitalic, weight = FontWeight.W500, style = FontStyle.Italic),
 
-        Font(Res.font.productsans_bold, weight = FontWeight.W700, style = FontStyle.Normal),
+        Font(Res.font.plus_jakarta_bold, weight = FontWeight.W700, style = FontStyle.Normal),
         Font(Res.font.productsans_bolditalic, weight = FontWeight.W700, style = FontStyle.Italic),
 
-        Font(Res.font.productsans_black, weight = FontWeight.W900, style = FontStyle.Normal),
+        Font(Res.font.plus_jakarta_extrabold, weight = FontWeight.W900, style = FontStyle.Normal),
         Font(Res.font.productsans_blackitalic, weight = FontWeight.W900, style = FontStyle.Italic))
 
     private val defaultTypography = androidx.compose.material3.Typography()

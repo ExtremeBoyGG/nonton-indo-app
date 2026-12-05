@@ -681,7 +681,8 @@ class ExtensionsViewModel2(
              * Moreover, we only filter remove plugins, as you should always have access to "local"
              * plugins
              * */
-            val includeNSFW =
+            // Nonton Indo: the "NSFW on extensions" switch alone is enough to list them
+            val includeNSFW = settings.provider.enableNsfwOnProviders.get() ||
                 settings.provider.preferredMedia.get().contains(TvType.NSFW.ordinal.toString())
             val filteredPluginsFetched = if (includeNSFW) {
                 pluginsFetched

@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Nonton Indo: white icon on the accent pill, muted otherwise -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:color="?attr/primaryGrayBackground" android:state_checked="true"/>
-    <item android:color="?attr/white" android:state_checked="false"/>
+    <item android:color="@color/white" android:state_checked="true"/>
+    <item android:color="@color/nk_text" android:state_focused="true"/>
+    <item android:color="@color/nk_text_2"/>
 </selector>

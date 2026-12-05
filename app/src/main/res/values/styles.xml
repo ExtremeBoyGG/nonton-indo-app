@@ -1,6 +1,11 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. Material3 -->
     <style name="AppTheme" parent="Theme.Material3.Dark.NoActionBar">
+        <!-- Nonton Indo: Plus Jakarta Sans reserves far more room above the text than below
+             (font bbox 1.19-1.29 em vs ascent 1.04 em), and Android adds that "font padding"
+             by default, so text sat low in badges ("Eps 12", rating), buttons ("Putar"),
+             chips and pills. Off app-wide; every TextView, button, chip and dialog inherits it. -->
+        <item name="android:includeFontPadding">false</item>
         <item name="android:windowBackground">@drawable/splash_background</item>
         <item name="android:colorEdgeEffect">?attr/textColor</item>
 
@@ -91,16 +96,19 @@
     </style>
 
     <style name="ChipFilled" parent="@style/Widget.Material3.Chip.Filter">
+        <!-- Nonton Indo: pill chips, selected = light fill -->
         <item name="chipBackgroundColor">@color/chip_color</item>
-        <item name="chipStrokeColor">@color/white_transparent_toggle</item>
-        <!--        <item name="chipStrokeColor">@color/transparent</item>-->
-        <item name="chipStrokeWidth">2dp</item>
+        <item name="chipStrokeColor">@color/nk_chip_stroke</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipCornerRadius">100dp</item>
+        <item name="chipMinHeight">34dp</item>
+        <item name="android:textSize">13sp</item>
         <item name="textColor">@color/chip_color_text</item>
         <item name="android:textColor">@color/chip_color_text</item>
         <item name="checkedIconTint">@color/chip_color_text</item>
-        <item name="fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/plus_jakarta_sans</item>
         <item name="chipIconTint">@color/chip_color_text</item>
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
         <item name="android:tag">@string/tv_no_focus_tag</item>
         <item name="chipMinTouchTargetSize">0dp</item>
         <item name="checkedIconVisible">false</item>
@@ -469,7 +477,7 @@
         <item name="android:searchIcon">@drawable/search_icon</item>
         <item name="android:queryHint">@string/search_hint</item>
         <item name="android:background">@color/transparent</item>
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
         <item name="closeIcon">@drawable/ic_baseline_close_24</item>
     </style>
 
@@ -511,36 +519,37 @@
 
     <style name="TabNoCaps" parent="TextAppearance.Design.Tab">
         <item name="textAllCaps">false</item>
-        <item name="fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/plus_jakarta_sans</item>
     </style>
 
     <style name="AppTextViewStyle" parent="android:Widget.TextView">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
     </style>
 
     <style name="AppButtonStyle" parent="android:Widget.Holo.Button">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
     </style>
 
     <style name="AppEditStyle" parent="android:Widget.EditText">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
     </style>
 
     <style name="ResultInfoText">
         <item name="android:layout_gravity">center_vertical</item>
         <item name="textColor">?attr/white</item>
 
-        <item name="android:gravity">center</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:includeFontPadding">false</item>
         <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:minHeight">24dp</item>
+        <item name="android:layout_height">28dp</item>
+        <item name="android:minHeight">28dp</item>
         <item name="android:minWidth">0dp</item>
         <!--   <item name="android:paddingStart">5dp</item>
            <item name="android:paddingEnd">5dp</item>-->
     </style>
 
     <style name="AppMaterialButtonStyle" parent="Widget.MaterialComponents.Button">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
     </style>
 
     <style name="Theme.Widget.Tabs" parent="Widget.MaterialComponents.TabLayout.Colored">
@@ -664,30 +673,32 @@
     <style name="WatchHeaderText">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:textColor">?attr/textColor</item>
+        <item name="android:textColor">@color/nk_text</item>
         <item name="android:gravity">center_vertical</item>
-        <item name="android:textSize">18sp</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:letterSpacing">-0.01</item>
         <item name="android:layout_marginEnd">50dp</item>
         <item name="android:textStyle">bold</item>
     </style>
 
     <style name="SearchBox">
-        <item name="android:background">@drawable/bg_color_both</item>
-        <item name="android:minWidth">40dp</item>
+        <!-- Nonton Indo: compact dark badge on posters -->
+        <item name="android:background">@drawable/nk_bg_badge</item>
+        <item name="android:minWidth">0dp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:gravity">center</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:paddingLeft">7dp</item>
-        <item name="android:paddingRight">7dp</item>
-        <item name="android:paddingTop">3dp</item>
-        <item name="android:paddingBottom">3dp</item>
+        <item name="android:paddingLeft">6dp</item>
+        <item name="android:paddingRight">6dp</item>
+        <item name="android:paddingTop">2dp</item>
+        <item name="android:paddingBottom">2dp</item>
         <item name="android:textSize">10sp</item>
-        <item name="textColor">?attr/textColor</item>
-        <item name="android:textColor">?attr/textColor</item>
-        <item name="android:layout_marginLeft">1dp</item>
-        <item name="android:layout_marginRight">1dp</item>
-        <item name="android:layout_marginTop">1dp</item>
+        <item name="textColor">@color/nk_text</item>
+        <item name="android:textColor">@color/nk_text</item>
+        <item name="android:layout_marginLeft">6dp</item>
+        <item name="android:layout_marginRight">6dp</item>
+        <item name="android:layout_marginTop">6dp</item>
     </style>
 
     <style name="NiceButton">
@@ -702,21 +713,27 @@
         <item name="android:textAllCaps">false</item>
         <item name="iconGravity">textStart</item>
         <item name="iconSize">20dp</item>
-        <item name="cornerRadius">@dimen/rounded_button_radius</item>
-        <item name="android:textSize">15sp</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="fontFamily">@font/plus_jakarta_sans</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
 
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
+        <item name="android:includeFontPadding">false</item>
         <item name="android:foreground">@drawable/outline_drawable_less</item>
         <item name="android:tag">@string/tv_no_focus_tag</item>
     </style>
 
     <style name="WhiteButton" parent="NiceButton">
-        <item name="strokeColor">?attr/iconGrayBackground</item>
-        <item name="backgroundTint">?attr/textColor</item>
-        <item name="iconTint">?attr/iconGrayBackground</item>
-        <item name="android:textColor">?attr/iconGrayBackground</item>
-        <item name="rippleColor">?attr/primaryBlackBackground</item>
+        <!-- Nonton Indo: primary action -->
+        <item name="strokeWidth">0dp</item>
+        <item name="strokeColor">@color/transparent</item>
+        <item name="backgroundTint">@color/nk_accent</item>
+        <item name="iconTint">@color/white</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="rippleColor">@color/nk_accent_pressed</item>
     </style>
     <!-- This is so shit, because android has no native way to either changing the layout (android:layout) or changing the layout_height for no reason.
     So the only way to shrink the buttons is by using insetTop+insetBottom along with the drawable.
@@ -773,20 +790,43 @@
 
         <item name="expandedActiveIndicatorPaddingTop">0dp</item>
         <item name="expandedActiveIndicatorPaddingBottom">0dp</item>
+        <!-- Nonton Indo: accent pill behind the selected TV rail item -->
+        <item name="android:color">@color/nk_accent</item>
+        <item name="shapeAppearance">@style/NkPillShape</item>
+    </style>
+
+    <!-- Nonton Indo: tablet / landscape rail, same pill as the bottom bar -->
+    <style name="NkRailIndicator" parent="Widget.Material3.NavigationRailView.ActiveIndicator">
+        <item name="android:color">#2EFF4D5E</item>
+        <item name="android:width">48dp</item>
+        <item name="android:height">32dp</item>
+        <item name="shapeAppearance">@style/NkPillShape</item>
     </style>
 
     <style name="BlackButton" parent="NiceButton">
-        <item name="strokeColor">?attr/textColor</item>
-        <item name="backgroundTint">?attr/iconGrayBackground</item>
-        <item name="iconTint">?attr/textColor</item>
-        <item name="android:textColor">?attr/textColor</item>
+        <!-- Nonton Indo: quiet secondary action, no white outline -->
+        <item name="strokeWidth">0dp</item>
+        <item name="strokeColor">@color/transparent</item>
+        <item name="backgroundTint">@color/nk_surface_2</item>
+        <item name="iconTint">@color/nk_text</item>
+        <item name="android:textColor">@color/nk_text</item>
         <item name="rippleColor">@color/black_button_ripple</item>
     </style>
 
     <style name="SmallBlackButton" parent="BlackButton">
-        <item name="android:layout_height">24dp</item>
+        <item name="android:layout_height">28dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="cornerRadius">6dp</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="backgroundTint">@color/nk_surface_2</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">12sp</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:gravity">center</item>
         <item name="android:layout_marginStart">0dp</item>
         <item name="android:layout_marginEnd">0dp</item>
         <item name="android:stateListAnimator">@null</item>
@@ -821,10 +861,12 @@
     <style name="ExtendedFloatingActionButton">
         <item name="elevation">0dp</item>
         <item name="android:textStyle">bold</item>
-        <item name="backgroundTint">?attr/primaryGrayBackground</item>
-        <item name="tint">?attr/colorPrimary</item>
-        <item name="textColor">?attr/colorPrimary</item>
-        <item name="iconTint">?attr/textColor</item>
+        <item name="backgroundTint">@color/nk_surface_2</item>
+        <item name="tint">@color/nk_text</item>
+        <item name="textColor">@color/nk_text</item>
+        <item name="android:textColor">@color/nk_text</item>
+        <item name="iconTint">@color/nk_accent</item>
+        <item name="shapeAppearanceOverlay">@style/NkPillShape</item>
         <item name="android:layout_margin">16dp</item>
         <item name="android:layout_gravity">end|bottom</item>
         <item name="textAllCaps">false</item>
@@ -853,14 +895,19 @@
     </style>
 
     <style name="MultiSelectButton" parent="BlackButton">
-        <item name="android:layout_height">40dp</item>
+        <!-- Nonton Indo: pill chip for season / range / sort pickers -->
+        <item name="android:layout_height">36dp</item>
         <item name="android:layout_width">wrap_content</item>
-
-        <item name="strokeColor">?attr/textColor</item>
-        <item name="backgroundTint">?attr/iconGrayBackground</item>
-        <item name="iconTint">?attr/textColor</item>
-        <item name="android:textColor">?attr/textColor</item>
-        <item name="rippleColor">?attr/textColor</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="cornerRadius">100dp</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="backgroundTint">@color/nk_surface_2</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="iconTint">@color/nk_text</item>
+        <item name="android:textColor">@color/nk_text</item>
+        <item name="android:textSize">13sp</item>
+        <item name="rippleColor">@color/nk_line</item>
     </style>
 
     <style name="SelectableButton" parent="NiceButton">
@@ -875,25 +922,34 @@
     </style>
 
     <style name="VideoButton">
+        <!-- Nonton Indo: glass pill chips under the seek bar -->
         <item name="android:stateListAnimator">@null</item>
-        <item name="strokeColor">@color/transparent</item>
-        <item name="backgroundTint">@color/transparent</item>
+        <item name="strokeColor">@color/nk_glass_stroke</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="backgroundTint">@color/nk_glass</item>
         <item name="rippleColor">@color/video_button_ripple</item>
         <item name="android:shadowColor">@color/transparent</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
 
-        <item name="cornerRadius">3dp</item>
+        <item name="cornerRadius">100dp</item>
         <item name="iconTint">@color/white</item>
+        <item name="iconSize">16dp</item>
+        <item name="iconPadding">6dp</item>
         <item name="textColor">@color/white</item>
         <item name="android:textColor">@color/white</item>
         <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">45dp</item>
+        <item name="android:layout_height">38dp</item>
         <item name="android:gravity">center</item>
         <item name="android:layout_gravity">center</item>
         <item name="textAllCaps">false</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textSize">10sp</item>
-        <item name="android:layout_marginStart">10dp</item>
-        <item name="android:layout_marginEnd">10dp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:layout_marginStart">4dp</item>
+        <item name="android:layout_marginEnd">4dp</item>
     </style>
 
     <style name="SyncButton" parent="NiceButton">
@@ -997,14 +1053,16 @@
         <item name="textColor">@color/player_on_button_tv</item>
         <item name="android:textColor">@color/player_on_button_tv</item>
         <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">25dp</item>
+        <item name="android:layout_height">32dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
         <item name="iconSize">16dp</item>
         <item name="android:gravity">center</item>
         <item name="android:layout_gravity">center</item>
         <item name="android:baselineAligned">false</item>
         <item name="textAllCaps">false</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textSize">10sp</item>
+        <item name="android:textSize">12sp</item>
         <item name="android:layout_marginStart">4dp</item>
         <item name="android:layout_marginEnd">4dp</item>
         <item name="android:insetBottom">0dp</item>
@@ -1129,5 +1187,155 @@
         <item name="android:layout_width">@dimen/download_header_progress_size</item>
         <item name="android:layout_height">@dimen/download_header_progress_size</item>
         <item name="android:background">@color/playIconBackground</item>
+    </style>
+
+    <!-- ===== Nonton Indo components ===== -->
+    <!-- Nonton Indo: full-width play / resume button on the detail page -->
+    <style name="NkPlayButton" parent="NkPrimaryButton">
+        <item name="android:layout_height">48dp</item>
+    </style>
+
+    <!-- Nonton Indo: genre tags on the detail page; outlined and smaller so they
+         don't read as buttons next to the season / sort controls -->
+    <style name="NkGenreChip" parent="@style/ChipFilled">
+        <item name="chipBackgroundColor">@color/transparent</item>
+        <item name="chipStrokeColor">@color/nk_line</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipMinHeight">28dp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="chipStartPadding">2dp</item>
+        <item name="chipEndPadding">2dp</item>
+    </style>
+
+    <!-- Nonton Indo: floating glass pill (home source switcher) -->
+    <style name="NkGlassFab" parent="@style/ExtendedFloatingActionButton">
+        <item name="backgroundTint">@color/nk_glass_fab</item>
+        <item name="strokeColor">@color/nk_glass_stroke</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="elevation">8dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="iconSize">20dp</item>
+        <item name="iconTint">@color/nk_accent</item>
+        <item name="android:textColor">@color/nk_text</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <!-- Nonton Indo: icon-only player control (labels show as content descriptions) -->
+    <style name="NkPlayerIconButton" parent="VideoButton">
+        <item name="android:layout_width">44dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:layout_marginStart">0dp</item>
+        <item name="android:layout_marginEnd">2dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:padding">0dp</item>
+        <item name="android:paddingStart">0dp</item>
+        <item name="android:paddingEnd">0dp</item>
+        <item name="android:textSize">0sp</item>
+        <item name="backgroundTint">@android:color/transparent</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="iconSize">22dp</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="rippleColor">#33FFFFFF</item>
+    </style>
+
+    <!-- Nonton Indo: text inside the library list chips -->
+    <style name="NkTabChipText" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="textAllCaps">false</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="fontFamily">@font/plus_jakarta_sans</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+    </style>
+
+    <!-- Nonton Indo: quiet companion to NkPrimaryButton -->
+    <style name="NkSecondaryButton" parent="NkPrimaryButton">
+        <item name="backgroundTint">@color/nk_surface_2</item>
+        <item name="android:textColor">@color/nk_text</item>
+        <item name="iconTint">@color/nk_text</item>
+        <item name="rippleColor">@color/nk_line</item>
+    </style>
+
+    <style name="NkPrimaryButton" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/nk_accent</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="iconTint">@color/white</item>
+        <item name="rippleColor">@color/nk_accent_pressed</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">6dp</item>
+        <item name="iconSize">20dp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="NkGlassIconButton">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">@drawable/nk_bg_glass_r12</item>
+        <item name="android:padding">13dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="tint">@color/white</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="NkSectionHeader" parent="WatchHeaderText">
+        <item name="android:layout_marginEnd">0dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingTop">22dp</item>
+        <item name="android:paddingBottom">10dp</item>
+        <item name="android:drawablePadding">4dp</item>
+    </style>
+
+    <!-- Nonton Indo: small gray "Semua >" / "Riwayat >" / "Pustaka >" at the end of a section
+         header. Only a label: the header row under it takes the tap. -->
+    <style name="NkSectionLink">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_gravity">end</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingTop">22dp</item>
+        <item name="android:paddingBottom">10dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="drawableEndCompat">@drawable/nk_ic_chevron_right</item>
+        <item name="drawableTint">@color/nk_text_3</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/nk_text_3</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+
+    <style name="NkNavLabel" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">11sp</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="fontFamily">@font/plus_jakarta_sans</item>
+    </style>
+
+    <!-- Nonton Indo: soft accent pill behind the selected tab icon -->
+    <style name="NkNavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">#2EFF4D5E</item>
+        <item name="android:width">60dp</item>
+        <item name="android:height">32dp</item>
+        <item name="shapeAppearance">@style/NkPillShape</item>
+    </style>
+
+    <style name="NkNavLabelActive" parent="NkNavLabel">
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="NkPillShape">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
     </style>
 </resources>
